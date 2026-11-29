@@ -227,7 +227,7 @@ The ECOVACS HOME app needs a cloud account and an internet connection even to dr
 - What `wheelMove` does during a clean.
 - Whether `angle` 0 works like 360. The library sends 360 for 0, since 360 is what the app sends.
 
-**In Home Assistant** (built; tested from the Mac script, not yet through Home Assistant):
+**In Home Assistant** (built and tested through Home Assistant with the D-pad card):
 
 - An entity action, `ecovacs_winbot.drive`, on the vacuum entity, with validated `angle` (0 to 360), `speed` (1 to 3, default 2) and `duration` (0 to 10 seconds, default 1) fields. The integration repeats `wheelMove` every 100 ms for the duration, then stops; since the robot stops by itself, a dropped connection is safe. Not raw protocol through `vacuum.send_command`.
 - The README has a copy-paste 8-way D-pad dashboard card that calls the action. Home Assistant's dashboard has no hold-to-drive control (a tap fires once, `hold_action` fires once with no release event), so from a dashboard each press is one drive of a fixed length, not the app's continuous joystick.
