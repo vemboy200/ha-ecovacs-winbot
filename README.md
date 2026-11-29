@@ -1,5 +1,7 @@
 # Ecovacs Winbot for Home Assistant
 
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
+
 A Home Assistant custom integration for the Ecovacs Winbot window cleaning robot. It talks to the robot locally over Bluetooth, either from the Home Assistant machine's own Bluetooth adapter or through an [ESPHome Bluetooth proxy](https://esphome.io/components/bluetooth_proxy.html). No Ecovacs account, cloud or app is needed.
 
 > [!NOTE]
@@ -62,9 +64,12 @@ Ecovacs's Ultramarine P1 pool robot is also controlled over Bluetooth with the E
 
 ### Through the Marketplace (or HACS)
 
-1. In Home Assistant, go to **Settings** > **Marketplace** and select **Add from link**. On Home Assistant 2026.10 or older, add it as a custom repository (type **Integration**) in HACS instead.
-2. Enter `vemboy200/ha-ecovacs-winbot` and add it.
-3. Install **Ecovacs Winbot** and restart Home Assistant.
+The integration is in the HACS default list, so you can install it without adding a repository.
+
+1. In Home Assistant, go to **Settings** > **Marketplace** (on Home Assistant 2026.10 or older, open **HACS**) and search for **Ecovacs Winbot**.
+2. Install it and restart Home Assistant.
+
+If it doesn't show up in search yet, add it by link instead: select **Add from link** in the Marketplace (or add a custom repository of type **Integration** in HACS), enter `vemboy200/ha-ecovacs-winbot`, then install it as above.
 
 ### Manual
 
