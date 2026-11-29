@@ -40,7 +40,7 @@ push:     "`FP" + cmd + "\0" + "j" + JSON + CRC + "\n"
 
 - `ID` is 4 random uppercase ASCII letters; the reply echoes it.
 - `12124` was the same in every message (app's and robot's); it's probably a fixed protocol or app id, not a secret.
-- `CRC` is one byte: CRC-8, polynomial `0x31`, init `0x00`, no reflection, no final XOR, computed over everything after `` `FP `` up to (not including) the CRC byte. Matches every message captured.
+- `CRC` is one byte: CRC-8, polynomial `0x31`, init `0x00`, no reflection, no final XOR, computed over everything after `` `FP `` up to (not including) the CRC byte. Matches every message the robot sent in the captures (one app request had a wrong one, see below).
 - Push messages are unsolicited, named `on…`, and have no `12124` or ID.
 - Push messages start with `` `FR `` instead of `` `FP `` (seen on an `onBatteryInfo` sent right after connecting; the earlier pushes weren't logged with their first 3 bytes). The CRC still covers everything after those 3 bytes. Parse on the 3-byte prefix being `` `F `` + one letter until more is known.
 - The robot sent an `onBatteryInfo` push immediately after a fresh connection, before any request.
@@ -152,7 +152,7 @@ The robot never sends a reply frame for `clean` (0 replies to the app's 14 reque
 
 ### Checksum quirk
 
-The app's `clean` / `return` request had a wrong CRC (0x6a instead of 0x60), and the robot still carried it out. So the robot may not check the CRC on requests. Always send the correct one anyway.
+The app's `clean` / `return` request had a wrong CRC (0x6a instead of 0x60), and the robot still carried it out. So the robot may not check the CRC on requests. Always send the correct one anyway. The other way round, every frame the robot sent in the captures (89) had a valid CRC, so the integration drops incoming frames whose CRC doesn't match.
 
 **A CRC byte of `0x0A` makes the robot drop the request.** `0x0A` is the `\n` terminator, so the robot apparently sees the frame end one byte early. Found in the volume sweep (3 of 101 requests unanswered) and confirmed by forcing the CRC to `0x0A`: 3 of 3 dropped, while 3 normal requests right after were answered. The message ID is part of the CRC, so pick a new ID until the CRC isn't `0x0A`. Frames from the robot can also end in a `0x0A` CRC, so don't split incoming data on `\n` alone.
 
