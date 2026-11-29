@@ -9,6 +9,7 @@ from pytest_homeassistant.components.bluetooth import generate_ble_device
 
 from custom_components.ecovacs_winbot.winbot import WinbotClient, WinbotStatus, redact
 from custom_components.ecovacs_winbot.winbot.models import apply_info, parse_stats
+from custom_components.ecovacs_winbot.winbot.protocol import crc8
 
 
 def test_redact_hides_robot_identifiers() -> None:
@@ -86,3 +87,18 @@ async def test_drive_repeats_every_100_ms() -> None:
     # Sends at about 0, 0.1, 0.2 and 0.3 s; a slow test machine may fit one fewer.
     assert 3 <= send.await_count <= 4
     send.assert_awaited_with("wheelMove", {"angle": 90, "speed": 2, "act": "move"})
+
+
+def _push(command: str, body: bytes, *, corrupt: bool = False) -> bytes:
+    inner = command.encode() + b"\0j" + body
+    crc = crc8(inner) ^ (0xFF if corrupt else 0)
+    return b"`FR" + inner + bytes([crc]) + b"\n"
+
+
+@pytest.mark.parametrize(("corrupt", "level"), [(False, 3), (True, None)])
+def test_push_with_bad_crc_is_dropped(corrupt: bool, level: int | None) -> None:
+    """A push is applied only when its CRC is valid."""
+    client = WinbotClient(generate_ble_device("AA:BB:CC:DD:0B:C4", "WINBOT_TEST_0001"))
+    body = b'{"body":{"code":0,"data":{"value":3,"isCharging":0,"isEnergize":0,"isLow":0}}}'
+    client._handle_notify(None, bytearray(_push("onBatteryInfo", body, corrupt=corrupt)))
+    assert client.status.battery_level == level

@@ -122,6 +122,11 @@ class WinbotClient:
     def _handle_notify(self, _sender: Any, chunk: bytearray) -> None:
         self.last_seen = time.monotonic()
         for frame in self._assembler.feed(bytes(chunk)):
+            if not frame.crc_ok:
+                # Every frame the robot sent in the captures had a valid CRC, so a bad
+                # one is corrupted (or not from the robot) and its values can't be trusted.
+                _LOGGER.debug("%s: dropped %s with a bad CRC", self._ble_device.address, frame.command)
+                continue
             if _LOGGER.isEnabledFor(logging.DEBUG):
                 _LOGGER.debug(
                     "%s: <- %s %s %s", self._ble_device.address, frame.kind, frame.command, redact(frame.body)
