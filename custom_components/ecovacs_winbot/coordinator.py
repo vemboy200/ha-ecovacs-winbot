@@ -338,8 +338,9 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
             )
         if (status.finished and not old.finished) or (status.charging and old.charging is False):
             self._stats_due = True
-        if status.state == "clean" and old.state not in ("clean", None):
+        if status.state == "clean" and old.state not in ("clean", None) and status.router != CleanMode.RETURN:
             # A new clean, from the robot's button or from the app or HA (both report "app").
+            # A return from idle also goes idle -> clean, with mode "return"; that isn't a start (#7).
             self._fire(EVENT_STARTED, {"source": status.trigger})
         if status.out_of_water and not old.out_of_water:
             self._fire(EVENT_OUT_OF_WATER)
