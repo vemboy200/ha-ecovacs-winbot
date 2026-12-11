@@ -12,6 +12,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from .const import DEFAULT_SPEED, DOMAIN, MAX_DRIVE_SECONDS, WinbotService, WinbotServiceArgument
 from .coordinator import WinbotConfigEntry, WinbotCoordinator
+from .winbot.products import reports_battery_level
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -76,7 +77,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: WinbotConfigEntry) -> bo
     """
     coordinator = WinbotCoordinator(hass, entry, entry.data[CONF_ADDRESS])
     registry = er.async_get(hass)
-    retired = {f"{coordinator.address}_{key}" for key in RETIRED_KEYS}
+    retired_keys = RETIRED_KEYS
+    if not reports_battery_level(coordinator.model_id):
+        # Models without a battery level get Battery low and Plugged in back, and no Battery sensor.
+        retired_keys = (RETIRED_KEYS - {"battery_low", "plugged_in"}) | {"battery"}
+    retired = {f"{coordinator.address}_{key}" for key in retired_keys}
     for reg_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
         if reg_entry.unique_id in retired:
             registry.async_remove(reg_entry.entity_id)

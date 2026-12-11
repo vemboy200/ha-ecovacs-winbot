@@ -5,7 +5,8 @@ advertised name `WINBOT_<mid>_<nnnn>`). It's Ecovacs's product class id: a rando
 code per product and sales region, so the same robot has several. The names below
 come from Ecovacs's product catalog, as saved in the ecovacs-deebot.js project
 (library/productIotMap.json, 2026-11-22). Only b7oysg has been seen on a real
-robot so far. New models need a new line here.
+robot by us so far; zbsb7p (Mini 2) was reported working by a user. New models
+need a new line here.
 """
 
 from __future__ import annotations
@@ -48,12 +49,22 @@ MODEL_NAMES: dict[str, str] = {
     "99iw23": "Winbot W3 Omni",
 }
 
+# Models whose getBatteryInfo has no battery level (`value`), only isLow,
+# isCharging and isEnergize. The Mini 2 runs on mains with only a backup battery,
+# and its isEnergize follows the plug (issue #7).
+NO_BATTERY_LEVEL: frozenset[str] = frozenset({"zbsb7p"})
+
 _ADVERTISED_NAME = re.compile(r"^WINBOT_([0-9a-z]+)_")
 
 
 def model_name(model_id: str | None) -> str | None:
     """Return the model name for a model id, or None if it isn't known."""
     return MODEL_NAMES.get(model_id) if model_id else None
+
+
+def reports_battery_level(model_id: str | None) -> bool:
+    """Return False for models known not to report a battery level."""
+    return model_id not in NO_BATTERY_LEVEL
 
 
 def model_id_from_name(name: str | None) -> str | None:

@@ -19,6 +19,7 @@ from .const import TRIGGERS
 from .coordinator import WinbotConfigEntry, WinbotCoordinator
 from .entity import WinbotEntity
 from .winbot import Activity, WinbotStats, WinbotStatus
+from .winbot.products import reports_battery_level
 
 PARALLEL_UPDATES = 0
 
@@ -33,6 +34,8 @@ class WinbotSensorDescription(SensorEntityDescription):
     """Describe a Winbot sensor."""
 
     value_fn: Callable[[WinbotStatus], str | int | None]
+    # Whether the robot's model has this sensor, from its model id.
+    exists_fn: Callable[[str | None], bool] = lambda _: True
 
 
 SENSORS: tuple[WinbotSensorDescription, ...] = (
@@ -42,6 +45,7 @@ SENSORS: tuple[WinbotSensorDescription, ...] = (
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda s: s.battery_percent,
+        exists_fn=reports_battery_level,
     ),
     WinbotSensorDescription(
         key="clean_mode",
@@ -111,7 +115,7 @@ async def async_setup_entry(
         [
             WinbotStatusSensor(coordinator),
             WinbotSignalSensor(coordinator),
-            *(WinbotSensor(coordinator, d) for d in SENSORS),
+            *(WinbotSensor(coordinator, d) for d in SENSORS if d.exists_fn(coordinator.model_id)),
             *(WinbotStatsSensor(coordinator, d) for d in STATS_SENSORS),
         ]
     )

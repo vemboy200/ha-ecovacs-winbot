@@ -18,6 +18,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from .coordinator import WinbotConfigEntry
 from .entity import WinbotEntity
 from .winbot import WinbotStatus
+from .winbot.products import reports_battery_level
 
 PARALLEL_UPDATES = 0
 
@@ -29,9 +30,25 @@ class WinbotBinarySensorDescription(BinarySensorEntityDescription):
     value_fn: Callable[[WinbotStatus], bool | None]
     # Keep the last value across restarts, for data the robot only pushes.
     restore: bool = False
+    # Whether the robot's model has this sensor, from its model id.
+    exists_fn: Callable[[str | None], bool] = lambda _: True
 
 
 BINARY_SENSORS: tuple[WinbotBinarySensorDescription, ...] = (
+    WinbotBinarySensorDescription(
+        key="battery_low",
+        device_class=BinarySensorDeviceClass.BATTERY,
+        value_fn=lambda s: s.battery_low,
+        # Only for models without a battery level; on the others it duplicated the Battery sensor.
+        exists_fn=lambda model_id: not reports_battery_level(model_id),
+    ),
+    WinbotBinarySensorDescription(
+        key="plugged_in",
+        device_class=BinarySensorDeviceClass.PLUG,
+        value_fn=lambda s: s.powered,
+        # isEnergize tracks the plug on the Mini 2 (#7) but stays 1 on the W2 Pro Omni.
+        exists_fn=lambda model_id: not reports_battery_level(model_id),
+    ),
     WinbotBinarySensorDescription(
         key="charging",
         device_class=BinarySensorDeviceClass.BATTERY_CHARGING,
@@ -63,6 +80,7 @@ async def async_setup_entry(
     async_add_entities(
         (WinbotRestoreBinarySensor if d.restore else WinbotBinarySensor)(coordinator, d)
         for d in BINARY_SENSORS
+        if d.exists_fn(coordinator.model_id)
     )
 
 

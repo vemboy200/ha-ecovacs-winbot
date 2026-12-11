@@ -48,6 +48,20 @@ def test_robot_info_kept_whole() -> None:
     assert status.robot_info == section
 
 
+def test_firmware_from_ota_status() -> None:
+    """Models without SVER (the Mini 2) get the firmware version from getOTAStatus; SVER wins when present."""
+    mini_2 = {
+        "getRobotInfo": {"MID": "zbsb7p", "VVER": "100.4.8.2", "BVER": "K13_V316.03.08"},
+        "getOTAStatus": {"status": "idle", "progress": 1, "ver": "3.6.0"},
+    }
+    assert apply_info(WinbotStatus(), mini_2).firmware_version == "3.6.0"
+    w2 = {
+        "getRobotInfo": {"SVER": "2.6.0"},
+        "getOTAStatus": {"status": "idle", "progress": 1, "ver": "2.6.0"},
+    }
+    assert apply_info(WinbotStatus(), w2).firmware_version == "2.6.0"
+
+
 def test_parse_stats() -> None:
     """Only plain integer counters are read; everything is kept in raw."""
     data = {"charge_count": 31, "no_water_count": True, "fall_count": [0], "glass_area": 1600}
