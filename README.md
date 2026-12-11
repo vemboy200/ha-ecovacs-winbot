@@ -394,13 +394,18 @@ script:
 ## Known limitations
 
 - **One connection at a time.** Home Assistant stays connected while the robot is on, so the ECOVACS HOME app can't connect. Turn off **Bluetooth connection** when you need the app.
-- **Short Bluetooth range.** Ecovacs quotes about 5 m for the app. Through a proxy, expect connection timeouts if the signal is around -90 dBm; move the robot or the proxy closer.
-- **A clean started from the robot's button after 15 minutes idle isn't seen** if the robot was left on. Home Assistant has let go by then and only reconnects when the robot is switched off and on again or a control is used.
+- **Short Bluetooth range.** Ecovacs quotes about 5 m for the app. Expect connection timeouts if the signal is around -90 dBm; move the robot or the adapter or proxy closer.
+- **A clean started from the robot's button after 15 minutes idle isn't seen** if the robot was left on. Home Assistant has let go by then so the robot can switch itself off, and only reconnects when the robot is switched off and on again or a control is used.
 - **Events are only seen while connected.** If the connection drops (weak signal) and the robot finishes or errors before Home Assistant gets back in, the Done cleaning event fires on the next status check only if Home Assistant knew a clean was running, and an error that already cleared is missed.
-- **Battery is 5 steps**, not a real percentage.
-- **Error codes aren't decoded yet.** The robot reports numeric codes; they're shown as-is and logged.
+- **Battery is coarse.** The W2 Pro Omni reports 5 steps, not a real percentage. The Mini 2 reports no level at all, only Battery low and Plugged in.
+- **Error codes aren't decoded yet.** The robot reports numeric codes; they're shown as-is (comma-separated when there are several) and logged.
 - **Not available yet:** voice language, the Omni station.
-- **Remote control drives for a set time.** There's no hold-to-drive control in Home Assistant's dashboard, and each drive is limited to 10 seconds. A new drive waits for the one before it to finish, and so do other commands sent meanwhile. Driving through an ESPHome Bluetooth proxy hasn't been tested yet, and what the robot does with a drive command during a clean isn't known.
+- **Remote control drives for a set time.** There's no hold-to-drive control in Home Assistant's dashboard, and each drive is limited to 10 seconds. A new drive waits for the one before it to finish, and so do other commands sent meanwhile. What the robot does with a drive command during a clean isn't known.
+- **Winbot Mini 2 quirks** ([#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7)):
+  - With Edge or Spot, the robot reports its `auto` mode about 0.1 s after starting (Home Assistant keeps showing the mode you picked). Whether it really cleans differently isn't known. Its app uses different mode names (Quick, Deep, Edge, Thorough, Spot), and how they map to the commands isn't known yet.
+  - It sometimes sends replies with a bad checksum. Home Assistant drops those, so the command looks unanswered even if the robot carried it out.
+  - Unplugged on the glass, it keeps cleaning on its backup battery but stops answering on the open connection. Home Assistant disconnects and reconnects on the next check to see the change.
+- **Started may fire twice.** A user saw the Started event fire again when Home Assistant reconnected in the middle of a clean (on a Mini 2). The cause isn't known yet.
 - **No authentication on the robot.** Anything within Bluetooth range can read its status and probably control it. Nothing an integration can change.
 
 ## Troubleshooting
