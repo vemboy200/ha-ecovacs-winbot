@@ -102,7 +102,7 @@ There are no options to configure afterwards.
 | Cleaning mode | Sensor | Mode the robot reports: Deep, Auto, Edge, Spot, Return, Remote control |
 | Cleaning | Event | Fires **Started** (`started`) when a clean starts, with `source` `button` (the robot's own button) or `app` (the ECOVACS HOME app or Home Assistant; the robot doesn't tell them apart), **Done cleaning** (`finished`) when a clean completes on its own, **Done returning** (`returned`) when a return completes, **Interrupted** when the robot goes off mid-clean, **Error** when it reports an error (it stops when that happens; the codes are in the event's `error_codes` attribute), **Out of water** (`out_of_water`) when the robot reports its tank ran dry (once per clean; the Out of water binary sensor shows the same thing as a state) |
 | Bumper | Event (disabled by default) | Fires **Bumped** when the robot reports hitting something, with the robot's `code` (always `br,` so far). It doesn't say which edge or bumper: every edge, a corner and both bumpers gave the same code. It repeats about once a second while the robot presses against the frame |
-| Charging | Binary sensor | Whether the battery is charging |
+| Charging | Binary sensor | Whether the battery is charging. On the W2 Pro Omni it stays on while plugged in, even when full |
 | Attached to glass | Binary sensor | Whether suction is on, which is when the robot is on the window. The vacuum commands, driving and Spray need it |
 | Out of water | Binary sensor | On when the robot reports an empty tank. The robot only says so in a message during a clean (the full status doesn't include it), so the last value is kept, also across Home Assistant restarts, until the robot reports again. Unknown until the first report. The robot doesn't report a refilled tank (nothing after a refill, a start or a spray), so the sensor turns off when a new clean starts and back on if the robot reports the tank empty again |
 | Spray | Button | Spray once. Unavailable while the robot isn't attached to the glass |
@@ -393,15 +393,24 @@ script:
 
 ## Known limitations
 
-- **One connection at a time.** Home Assistant stays connected while the robot is on, so the ECOVACS HOME app can't connect. Turn off **Bluetooth connection** when you need the app.
-- **Short Bluetooth range.** Ecovacs quotes about 5 m for the app. Through a proxy, expect connection timeouts if the signal is around -90 dBm; move the robot or the proxy closer.
-- **A clean started from the robot's button after 15 minutes idle isn't seen** if the robot was left on. Home Assistant has let go by then and only reconnects when the robot is switched off and on again or a control is used.
+### All models
+
+These apply to every model tested so far (see [Supported devices](#supported-devices)).
+
+- **One connection at a time.** Home Assistant stays connected while the robot is on, so other devices can't connect to it, including phones using the ECOVACS HOME app. Turn off **Bluetooth connection** when you need the app.
+- **Short Bluetooth range.** Ecovacs quotes about 5 m for the app. Expect connection timeouts if the signal is around -90 dBm; move the robot or the adapter or proxy closer. A cheap way to cover more windows is to add more ESP32 boards running an [ESPHome Bluetooth proxy](https://esphome.io/components/bluetooth_proxy.html) with active connections, placed near the windows you clean.
+- **A clean started from the robot's button after 15 minutes idle isn't seen** if the robot was left on. Home Assistant has let go by then so the robot can switch itself off, and only reconnects when the robot is switched off and on again or a control is used.
 - **Events are only seen while connected.** If the connection drops (weak signal) and the robot finishes or errors before Home Assistant gets back in, the Done cleaning event fires on the next status check only if Home Assistant knew a clean was running, and an error that already cleared is missed.
-- **Battery is 5 steps**, not a real percentage.
-- **Error codes aren't decoded yet.** The robot reports numeric codes; they're shown as-is and logged.
-- **Not available yet:** voice language, the Omni station.
-- **Remote control drives for a set time.** There's no hold-to-drive control in Home Assistant's dashboard, and each drive is limited to 10 seconds. A new drive waits for the one before it to finish, and so do other commands sent meanwhile. Driving through an ESPHome Bluetooth proxy hasn't been tested yet, and what the robot does with a drive command during a clean isn't known.
-- **No authentication on the robot.** Anything within Bluetooth range can read its status and control it. Nothing an integration can change.
+- **Battery is 5 steps**, not a real percentage, on models that report a level.
+- **Remote control drives for a set time.** There's no hold-to-drive control in Home Assistant's dashboard, and each drive is limited to 10 seconds. A new drive waits for the one before it to finish, and so do other commands sent meanwhile.
+- **No authentication on the robot.** Anything within Bluetooth range can read its status and control it. Since the robot takes only one connection, anything that connects first also keeps Home Assistant and the app out until it lets go. Nothing an integration can change.
+
+### Winbot Mini 2
+
+Found by a user in [#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7).
+
+- **No battery level.** It only reports battery low and whether it's plugged in, so it gets Battery low and Plugged in instead of Battery.
+- **Goes silent when unplugged on the glass.** It keeps cleaning on its backup battery but stops answering on the open connection. Home Assistant disconnects and reconnects on the next check to see the change.
 
 ## Troubleshooting
 
