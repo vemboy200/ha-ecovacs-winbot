@@ -50,8 +50,8 @@ MODEL_NAMES: dict[str, str] = {
 }
 
 # Models whose getBatteryInfo has no battery level (`value`), only isLow,
-# isCharging and isEnergize. The Mini 2's owner reports it runs on mains while
-# cleaning with only a backup battery (issue #7).
+# isCharging and isEnergize. The Mini 2 runs on mains with only a backup battery,
+# and its isEnergize follows the plug (issue #7).
 NO_BATTERY_LEVEL: frozenset[str] = frozenset({"zbsb7p"})
 
 _ADVERTISED_NAME = re.compile(r"^WINBOT_([0-9a-z]+)_")

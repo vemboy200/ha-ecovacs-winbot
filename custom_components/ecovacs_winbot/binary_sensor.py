@@ -43,6 +43,13 @@ BINARY_SENSORS: tuple[WinbotBinarySensorDescription, ...] = (
         exists_fn=lambda model_id: not reports_battery_level(model_id),
     ),
     WinbotBinarySensorDescription(
+        key="plugged_in",
+        device_class=BinarySensorDeviceClass.PLUG,
+        value_fn=lambda s: s.powered,
+        # isEnergize tracks the plug on the Mini 2 (#7) but stays 1 on the W2 Pro Omni.
+        exists_fn=lambda model_id: not reports_battery_level(model_id),
+    ),
+    WinbotBinarySensorDescription(
         key="charging",
         device_class=BinarySensorDeviceClass.BATTERY_CHARGING,
         value_fn=lambda s: s.charging,

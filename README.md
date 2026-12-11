@@ -36,7 +36,7 @@ The ECOVACS HOME app only talks to the Winbot over Bluetooth, and iOS suspends t
 - Glassbot W1 Pro: untested
 - Winbot Neo: untested
 - Winbot Neo Mini: untested
-- Winbot Mini 2 (firmware 3.6.0): works, reported by a user ([#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7)). It doesn't report a battery level, so it gets Battery low instead of Battery
+- Winbot Mini 2 (firmware 3.6.0): works, reported by a user ([#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7)). It doesn't report a battery level, so it gets Battery low and Plugged in instead of Battery
 - Winbot Lite: untested
 - Winbot 920: untested
 
@@ -97,7 +97,8 @@ There are no options to configure afterwards.
 | Winbot (vacuum) | Vacuum | Start (resumes if paused), pause, stop, return, spot clean. **Fan speed** is the cleaning mode: Deep (`deep`), Edge (`edge`), Spot (`spot`), 5 minutes (`5_minutes`), 10 minutes (`10_minutes`). The names are translated; automations use the values in brackets (the old names like `10 minutes` from v0.2.2 and earlier still work in `vacuum.set_fan_speed`, but templates that read `fan_speed` see the new values). Picking a mode sets what Start uses, or switches immediately mid-clean. Like the app, the commands only work while the robot is attached to the glass (otherwise they give an error); picking a mode works any time |
 | Status | Sensor | Off, Idle, Cleaning, Paused, Returning, Remote control. "Off" means the robot isn't advertising (switched off or out of range) |
 | Battery | Sensor | Battery level. The robot reports 5 steps, so this moves in 20% steps. Not on the Mini 2, which doesn't report a level |
-| Battery low | Binary sensor | Only on the Mini 2, instead of Battery: on when the robot reports its battery low |
+| Battery low | Binary sensor | Only on the Mini 2, instead of Battery: on when the robot reports its backup battery low (it did right after being unplugged) |
+| Plugged in | Binary sensor | Only on the Mini 2, which runs on mains: off when it's unplugged and running on its backup battery. Unplugged on the glass, the robot stops answering on the open connection; Home Assistant reconnects at its next check to see it |
 | Cleaning mode | Sensor | Mode the robot reports: Deep, Auto, Edge, Spot, Return, Remote control |
 | Cleaning | Event | Fires **Started** (`started`) when a clean starts, with `source` `button` (the robot's own button) or `app` (the ECOVACS HOME app or Home Assistant; the robot doesn't tell them apart), **Done cleaning** (`finished`) when a clean completes on its own, **Done returning** (`returned`) when a return completes, **Interrupted** when the robot goes off mid-clean, **Error** when it reports an error (it stops when that happens; the codes are in the event's `error_codes` attribute), **Out of water** (`out_of_water`) when the robot reports its tank ran dry (once per clean; the Out of water binary sensor shows the same thing as a state) |
 | Bumper | Event (disabled by default) | Fires **Bumped** when the robot reports hitting something, with the robot's `code` (always `br,` so far). It doesn't say which edge or bumper: every edge, a corner and both bumpers gave the same code. It repeats about once a second while the robot presses against the frame |

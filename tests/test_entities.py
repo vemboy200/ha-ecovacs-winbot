@@ -603,7 +603,7 @@ async def test_no_battery_level(
     mock_config_entry: MockConfigEntry,
     mock_robot: MagicMock,
 ) -> None:
-    """A Mini 2 has Battery low instead of a Battery sensor, and an old Battery sensor is removed."""
+    """A Mini 2 has Battery low and Plugged in instead of a Battery sensor, and an old Battery sensor is removed."""
     mock_config_entry.add_to_hass(hass)
     old_battery = entity_registry.async_get_or_create(
         Platform.SENSOR, "ecovacs_winbot", f"{ADDRESS}_battery", config_entry=mock_config_entry
@@ -613,7 +613,10 @@ async def test_no_battery_level(
         return_value=make_service_info(ADDRESS, "WINBOT_zbsb7p_0001"),
     ):
         await _setup(
-            hass, mock_config_entry, mock_robot, replace(READY, battery_level=None, battery_low=False)
+            hass,
+            mock_config_entry,
+            mock_robot,
+            replace(READY, battery_level=None, battery_low=False, powered=True),
         )
 
     assert entity_registry.async_get(old_battery.entity_id) is None
@@ -622,6 +625,11 @@ async def test_no_battery_level(
     )
     assert battery_low is not None
     assert hass.states.get(battery_low).state == STATE_OFF
+    plugged_in = entity_registry.async_get_entity_id(
+        Platform.BINARY_SENSOR, "ecovacs_winbot", f"{ADDRESS}_plugged_in"
+    )
+    assert plugged_in is not None
+    assert hass.states.get(plugged_in).state == STATE_ON
 
 
 async def test_drive(

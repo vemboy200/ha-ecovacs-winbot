@@ -79,8 +79,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: WinbotConfigEntry) -> bo
     registry = er.async_get(hass)
     retired_keys = RETIRED_KEYS
     if not reports_battery_level(coordinator.model_id):
-        # Models without a battery level get Battery low back and no Battery sensor.
-        retired_keys = (RETIRED_KEYS - {"battery_low"}) | {"battery"}
+        # Models without a battery level get Battery low and Plugged in back, and no Battery sensor.
+        retired_keys = (RETIRED_KEYS - {"battery_low", "plugged_in"}) | {"battery"}
     retired = {f"{coordinator.address}_{key}" for key in retired_keys}
     for reg_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
         if reg_entry.unique_id in retired:
