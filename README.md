@@ -396,7 +396,7 @@ script:
 ### All models
 
 - **One connection at a time.** Home Assistant stays connected while the robot is on, so the ECOVACS HOME app can't connect. Turn off **Bluetooth connection** when you need the app.
-- **Short Bluetooth range.** Ecovacs quotes about 5 m for the app. Expect connection timeouts if the signal is around -90 dBm; move the robot or the adapter or proxy closer.
+- **Short Bluetooth range.** Ecovacs quotes about 5 m for the app. Expect connection timeouts if the signal is around -90 dBm; move the robot or the adapter or proxy closer. A cheap way to cover more windows is to add more ESP32 boards running an [ESPHome Bluetooth proxy](https://esphome.io/components/bluetooth_proxy.html) with active connections, placed near the windows you clean.
 - **A clean started from the robot's button after 15 minutes idle isn't seen** if the robot was left on. Home Assistant has let go by then so the robot can switch itself off, and only reconnects when the robot is switched off and on again or a control is used.
 - **Events are only seen while connected.** If the connection drops (weak signal) and the robot finishes or errors before Home Assistant gets back in, the Done cleaning event fires on the next status check only if Home Assistant knew a clean was running, and an error that already cleared is missed.
 - **Battery is 5 steps**, not a real percentage, on models that report a level.
