@@ -42,6 +42,10 @@ class WinbotCommandError(WinbotError):
     """The robot answered a request with a non-zero code, or didn't answer."""
 
 
+class WinbotTimeoutError(WinbotCommandError):
+    """The robot didn't answer a request in time; the connection may be dead."""
+
+
 class WinbotClient:
     """One robot. Not thread-safe; use from one event loop."""
 
@@ -186,7 +190,7 @@ class WinbotClient:
             async with asyncio.timeout(REQUEST_TIMEOUT):
                 reply = await fut
         except TimeoutError as err:
-            raise WinbotCommandError(f"no answer to {command}") from err
+            raise WinbotTimeoutError(f"no answer to {command}") from err
         except BleakError as err:
             raise WinbotConnectionError(str(err)) from err
         finally:

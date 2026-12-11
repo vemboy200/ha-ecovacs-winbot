@@ -10,7 +10,7 @@ from freezegun.api import FrozenDateTimeFactory
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.ecovacs_winbot.const import IDLE_CHECK_INTERVAL, IDLE_RELEASE_AFTER
-from custom_components.ecovacs_winbot.winbot import WinbotStatus
+from custom_components.ecovacs_winbot.winbot import WinbotStatus, WinbotTimeoutError
 from homeassistant.core import HomeAssistant
 
 from .conftest import IDLE
@@ -92,3 +92,19 @@ async def test_stays_connected_while_charging(
     assert not coordinator.released
     await _tick(hass, freezer, IDLE_CHECK_INTERVAL)
     assert coordinator.released
+
+
+async def test_disconnects_when_robot_stops_answering(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    mock_config_entry: MockConfigEntry,
+    mock_robot: MagicMock,
+) -> None:
+    """A check that gets no answer over an open connection closes it, so the next check reconnects."""
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    mock_robot.get_info.side_effect = WinbotTimeoutError("no answer to getInfo")
+    await _tick(hass, freezer, IDLE_CHECK_INTERVAL)
+    mock_robot.disconnect.assert_awaited_once()

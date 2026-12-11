@@ -5,6 +5,7 @@ from .client import (
     WinbotCommandError,
     WinbotConnectionError,
     WinbotError,
+    WinbotTimeoutError,
 )
 from .models import Activity, CleanMode, WinbotStats, WinbotStatus
 from .protocol import Frame, FrameAssembler, FrameKind, crc8, decode_frame, encode_request, redact
@@ -21,6 +22,7 @@ __all__ = [
     "WinbotError",
     "WinbotStats",
     "WinbotStatus",
+    "WinbotTimeoutError",
     "crc8",
     "decode_frame",
     "encode_request",
