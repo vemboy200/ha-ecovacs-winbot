@@ -42,7 +42,16 @@ from .const import (
     IDLE_RELEASE_AFTER,
     TRIGGERS,
 )
-from .winbot import CleanMode, Frame, WinbotClient, WinbotError, WinbotStats, WinbotStatus, redact
+from .winbot import (
+    CleanMode,
+    Frame,
+    WinbotClient,
+    WinbotError,
+    WinbotStats,
+    WinbotStatus,
+    WinbotTimeoutError,
+    redact,
+)
 from .winbot.products import model_id_from_name, model_name
 
 _LOGGER = logging.getLogger(__name__)
@@ -371,6 +380,13 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
             try:
                 client = self._get_client()
                 status = await client.get_info()
+            except WinbotTimeoutError as err:
+                _LOGGER.debug("%s: status check failed: %s", self.address, err)
+                # The link can stay open after the robot stops answering (seen on a
+                # Mini 2 unplugged on the glass, #7). Close it so the next check reconnects.
+                if self.client is not None and self.client.is_connected:
+                    await self.client.disconnect()
+                return
             except WinbotError as err:
                 _LOGGER.debug("%s: status check failed: %s", self.address, err)
                 return
