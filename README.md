@@ -22,7 +22,7 @@ The ECOVACS HOME app only talks to the Winbot over Bluetooth, and iOS suspends t
 
 - Winbot W2 Pro Omni (firmware 2.6.0): tested
 - Winbot Mini: untested (reviews say it doesn't join Wi-Fi)
-- Winbot Mini 2 (firmware 3.6.0): works, reported by a user ([#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7)). It doesn't report a battery level, so it gets Battery low and Plugged in instead of Battery. The first start has to be done with the START button on the glass, like in the ECOVACS app; after that, Home Assistant can start, pause, stop and return it
+- Winbot Mini 2 (firmware 3.6.0): works, reported by a user ([#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7)). It doesn't report a battery level, so it gets Battery low and Plugged in instead of Battery
 
 **Bluetooth, Wi-Fi not confirmed either way**
 
