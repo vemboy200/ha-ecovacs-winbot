@@ -403,7 +403,7 @@ script:
 - **Error codes aren't decoded yet.** The robot reports numeric codes; they're shown as-is (comma-separated when there are several) and logged.
 - **Not available yet:** voice language, the Omni station.
 - **Remote control drives for a set time.** There's no hold-to-drive control in Home Assistant's dashboard, and each drive is limited to 10 seconds. A new drive waits for the one before it to finish, and so do other commands sent meanwhile. What the robot does with a drive command during a clean isn't known.
-- **No authentication on the robot.** Anything within Bluetooth range can read its status and control it. Nothing an integration can change.
+- **No authentication on the robot.** Anything within Bluetooth range can read its status and control it. Since the robot takes only one connection, anything that connects first also keeps Home Assistant and the app out until it lets go. Nothing an integration can change.
 
 ### Winbot Mini 2
 
