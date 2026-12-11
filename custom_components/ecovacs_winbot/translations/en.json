@@ -135,6 +135,21 @@
       "connection": {
         "name": "Bluetooth connection"
       }
+    },
+    "vacuum": {
+      "vacuum": {
+        "state_attributes": {
+          "fan_speed": {
+            "state": {
+              "deep": "Deep",
+              "edge": "Edge",
+              "spot": "Spot",
+              "5_minutes": "5 minutes",
+              "10_minutes": "10 minutes"
+            }
+          }
+        }
+      }
     }
   },
   "exceptions": {

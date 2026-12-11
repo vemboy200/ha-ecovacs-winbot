@@ -94,7 +94,7 @@ There are no options to configure afterwards.
 
 | Entity | Type | Description |
 |---|---|---|
-| Winbot (vacuum) | Vacuum | Start (resumes if paused), pause, stop, return, spot clean. **Fan speed** is the cleaning mode: Deep, Edge, Spot, 5 minutes, 10 minutes. Picking a mode sets what Start uses, or switches immediately mid-clean. Like the app, the commands only work while the robot is attached to the glass (otherwise they give an error); picking a mode works any time |
+| Winbot (vacuum) | Vacuum | Start (resumes if paused), pause, stop, return, spot clean. **Fan speed** is the cleaning mode: Deep (`deep`), Edge (`edge`), Spot (`spot`), 5 minutes (`5_minutes`), 10 minutes (`10_minutes`). The names are translated; automations use the values in brackets (the old names like `10 minutes` from v0.2.2 and earlier still work in `vacuum.set_fan_speed`, but templates that read `fan_speed` see the new values). Picking a mode sets what Start uses, or switches immediately mid-clean. Like the app, the commands only work while the robot is attached to the glass (otherwise they give an error); picking a mode works any time |
 | Status | Sensor | Off, Idle, Cleaning, Paused, Returning, Remote control. "Off" means the robot isn't advertising (switched off or out of range) |
 | Battery | Sensor | Battery level. The robot reports 5 steps, so this moves in 20% steps |
 | Cleaning mode | Sensor | Mode the robot reports: Deep, Auto, Edge, Spot, Return, Remote control |
@@ -383,7 +383,7 @@ script:
         target:
           entity_id: vacuum.winbot_0bc4
         data:
-          fan_speed: "10 minutes"
+          fan_speed: "10_minutes"
       - action: vacuum.start
         target:
           entity_id: vacuum.winbot_0bc4

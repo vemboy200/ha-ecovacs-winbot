@@ -147,11 +147,11 @@ async def test_vacuum_mode(
     await hass.services.async_call(
         VACUUM_DOMAIN,
         SERVICE_SET_FAN_SPEED,
-        {ATTR_ENTITY_ID: VACUUM, ATTR_FAN_SPEED: "10 minutes"},
+        {ATTR_ENTITY_ID: VACUUM, ATTR_FAN_SPEED: "10_minutes"},
         blocking=True,
     )
     mock_robot.start.assert_not_awaited()
-    assert hass.states.get(VACUUM).attributes[ATTR_FAN_SPEED] == "10 minutes"
+    assert hass.states.get(VACUUM).attributes[ATTR_FAN_SPEED] == "10_minutes"
 
     await hass.services.async_call(VACUUM_DOMAIN, SERVICE_START, {ATTR_ENTITY_ID: VACUUM}, blocking=True)
     mock_robot.start.assert_awaited_once_with(mode=CleanMode.DEPTH, border=True, duration=10)
@@ -174,12 +174,12 @@ async def test_vacuum_while_cleaning(
     await _setup(hass, mock_config_entry, mock_robot, CLEANING)
     state = hass.states.get(VACUUM)
     assert state.state == VacuumActivity.CLEANING
-    assert state.attributes[ATTR_FAN_SPEED] == "Deep"
+    assert state.attributes[ATTR_FAN_SPEED] == "deep"
 
     await hass.services.async_call(
         VACUUM_DOMAIN,
         SERVICE_SET_FAN_SPEED,
-        {ATTR_ENTITY_ID: VACUUM, ATTR_FAN_SPEED: "Edge"},
+        {ATTR_ENTITY_ID: VACUUM, ATTR_FAN_SPEED: "edge"},
         blocking=True,
     )
     mock_robot.start.assert_awaited_once_with(mode=CleanMode.BORDER, border=False, duration=0)
@@ -704,9 +704,26 @@ async def test_mode_off_the_glass(
     await _setup(hass, mock_config_entry, mock_robot, replace(READY, attached=False))
 
     await hass.services.async_call(
-        VACUUM_DOMAIN, SERVICE_SET_FAN_SPEED, {ATTR_ENTITY_ID: VACUUM, ATTR_FAN_SPEED: "Edge"}, blocking=True
+        VACUUM_DOMAIN, SERVICE_SET_FAN_SPEED, {ATTR_ENTITY_ID: VACUUM, ATTR_FAN_SPEED: "edge"}, blocking=True
     )
-    assert hass.states.get(VACUUM).attributes[ATTR_FAN_SPEED] == "Edge"
+    assert hass.states.get(VACUUM).attributes[ATTR_FAN_SPEED] == "edge"
+
+
+async def test_old_mode_names(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_robot: MagicMock,
+) -> None:
+    """Mode names from v0.2.2 and earlier still work in set_fan_speed."""
+    await _setup(hass, mock_config_entry, mock_robot, READY)
+
+    await hass.services.async_call(
+        VACUUM_DOMAIN,
+        SERVICE_SET_FAN_SPEED,
+        {ATTR_ENTITY_ID: VACUUM, ATTR_FAN_SPEED: "10 minutes"},
+        blocking=True,
+    )
+    assert hass.states.get(VACUUM).attributes[ATTR_FAN_SPEED] == "10_minutes"
 
 
 async def test_spray_follows_glass(
