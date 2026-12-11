@@ -406,7 +406,7 @@ script:
   - It sometimes sends replies with a bad checksum. Home Assistant drops those, so the command looks unanswered even if the robot carried it out.
   - Unplugged on the glass, it keeps cleaning on its backup battery but stops answering on the open connection. Home Assistant disconnects and reconnects on the next check to see the change.
 - **Started may fire twice.** A user saw the Started event fire again when Home Assistant reconnected in the middle of a clean (on a Mini 2). The cause isn't known yet.
-- **No authentication on the robot.** Anything within Bluetooth range can read its status and probably control it. Nothing an integration can change.
+- **No authentication on the robot.** Anything within Bluetooth range can read its status and control it. Nothing an integration can change.
 
 ## Troubleshooting
 
