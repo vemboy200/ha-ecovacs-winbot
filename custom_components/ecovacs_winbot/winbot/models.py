@@ -48,6 +48,7 @@ class WinbotStatus:
     out_of_water: bool | None = None  # only known from onSprayInfo
     serial_number: str | None = None
     firmware: str | None = None  # SVER
+    ota_version: str | None = None  # getOTAStatus ver; matches SVER on the W2 Pro Omni
     model_id: str | None = None  # MID
     # The whole getRobotInfo section, including BVER and VVER, whose meaning isn't known.
     robot_info: dict[str, Any] = field(default_factory=dict)
@@ -82,6 +83,11 @@ class WinbotStatus:
     def battery_percent(self) -> int | None:
         """Approximate battery percentage (the robot only reports 5 steps)."""
         return None if self.battery_level is None else self.battery_level * 20
+
+    @property
+    def firmware_version(self) -> str | None:
+        """Firmware version: SVER, or getOTAStatus's ver on models without SVER (Mini 2)."""
+        return self.firmware or self.ota_version
 
 
 def _bool(value: Any) -> bool | None:
@@ -128,6 +134,8 @@ def apply_section(status: WinbotStatus, name: str, data: dict[str, Any]) -> Winb
             changes["out_of_water"] = not _bool(data["water"])
     elif key == "Voice":
         changes = {"volume": data.get("value")}
+    elif key == "OTAStatus":
+        changes = {"ota_version": data.get("ver")}
     elif key == "RobotInfo":
         changes = {
             "serial_number": data.get("SN"),

@@ -48,6 +48,24 @@ async def test_model_from_robot(
     assert device.sw_version == "2.6.0"
 
 
+async def test_firmware_without_sver(
+    hass: HomeAssistant,
+    device_registry: dr.DeviceRegistry,
+    mock_config_entry: MockConfigEntry,
+    mock_robot: MagicMock,
+) -> None:
+    """A robot without SVER (the Mini 2) shows the getOTAStatus version as its firmware."""
+    mock_robot.get_info.return_value = replace(IDLE, model_id="zbsb7p", ota_version="3.6.0")
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    device = device_registry.async_get_device_by_identifier((DOMAIN, ADDRESS), mock_config_entry.entry_id)
+    assert device is not None
+    assert device.model == "Winbot Mini 2"
+    assert device.sw_version == "3.6.0"
+
+
 async def test_model_from_advertised_name(
     hass: HomeAssistant,
     device_registry: dr.DeviceRegistry,

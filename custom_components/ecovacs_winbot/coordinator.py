@@ -425,7 +425,7 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
     def _update_device_info(self, status: WinbotStatus) -> None:
         if status.model_id:
             self.model_id = status.model_id
-        info = (status.serial_number, status.firmware, status.model_id)
+        info = (status.serial_number, status.firmware_version, status.model_id)
         if not any(info) or info == self._device_info_written:
             return
         self._device_info_written = info
@@ -434,7 +434,7 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
             config_entry_id=self.config_entry.entry_id,
             identifiers={(DOMAIN, self.address)},
             serial_number=status.serial_number,
-            sw_version=status.firmware,
+            sw_version=status.firmware_version,
             **device_model(status.model_id),
         )
 

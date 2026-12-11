@@ -55,12 +55,12 @@ Request data: `{"timestamp": <unix seconds>}`. Reply data contains:
 
 | Key | Fields seen | Notes |
 |---|---|---|
-| `getBatteryInfo` | `value`, `isCharging`, `isEnergize`, `isLow` | `value` is a 5-step level (5 = full, 4 ≈ 80%), not a percentage. `isEnergize` 1 while powered |
+| `getBatteryInfo` | `value`, `isCharging`, `isEnergize`, `isLow` | `value` is a 5-step level (5 = full, 4 ≈ 80%), not a percentage. `isEnergize` stayed 1 on the W2 Pro Omni even unplugged (`isCharging` follows the plug), so its meaning is unknown. The Mini 2 (`zbsb7p`, reported in #7) sends no `value`, only `isEnergize`, `isLow` and `isCharging` |
 | `getAdsorption` | `adsorption` (string `"0"`/`"1"`) | `"1"` = suction on, attached to glass |
 | `getRobotInfo` | `SN`, `MAC`, `DID`, `MID`, `VVER`, `SVER`, `BVER` | Device identity and firmware. `SVER` is the main firmware (`getOTAStatus.ver` matches it). `BVER` (`K13_V316.03.08`) and `VVER` (`10.0.8`) are unknown: `BVER` shares the `K13_V316` prefix with the Bluetooth module's own software revision (`K13_V316.02.01`) but not the number, and the app logs both under a `VoiceSetting` tag, so `VVER` may be the voice pack (*guess*). The Bluetooth module's Device Information service reports hardware revision `V1.0.0`; that's the module, not the robot. `MID` is Ecovacs's product class id, also in the advertised name: a random code per product and region (`b7oysg` = W2 Pro Omni, `W2_STATION_HIGH_LEVEL_AMR`). Names for the Winbot ids are in `custom_components/ecovacs_winbot/winbot/products.py`, from Ecovacs's product catalog (`pim/product/getProductIotMap`) as saved by ecovacs-deebot.js |
 | `getCleanInfo` | `state`, `trigger`, `cleanState{router, motionState, direction, border, duration}` | See below |
 | `getError` | `code` (list) | `[0]` = no error |
-| `getOTAStatus` | `status`, `progress`, `ver` | |
+| `getOTAStatus` | `status`, `progress`, `ver` | `ver` matches `SVER` on the W2 Pro Omni. The Mini 2 has no `SVER` in `getRobotInfo`, so `ver` (`3.6.0`) is its only firmware version |
 | `getSprayInfo` | `auto` | |
 | `getVoice` | `using`, `support`, `value` | |
 | `getGlassType` | `type`, `area` | |
