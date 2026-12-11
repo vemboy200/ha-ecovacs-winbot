@@ -399,7 +399,6 @@ script:
 - **Short Bluetooth range.** Ecovacs quotes about 5 m for the app. Expect connection timeouts if the signal is around -90 dBm; move the robot or the adapter or proxy closer.
 - **A clean started from the robot's button after 15 minutes idle isn't seen** if the robot was left on. Home Assistant has let go by then so the robot can switch itself off, and only reconnects when the robot is switched off and on again or a control is used.
 - **Events are only seen while connected.** If the connection drops (weak signal) and the robot finishes or errors before Home Assistant gets back in, the Done cleaning event fires on the next status check only if Home Assistant knew a clean was running, and an error that already cleared is missed.
-- **Started may fire twice.** A user saw the Started event fire again when Home Assistant reconnected in the middle of a clean (on a Mini 2). The cause isn't known yet.
 - **Battery is 5 steps**, not a real percentage, on models that report a level.
 - **Error codes aren't decoded yet.** The robot reports numeric codes; they're shown as-is (comma-separated when there are several) and logged.
 - **Not available yet:** voice language, the Omni station.
@@ -411,8 +410,6 @@ script:
 Found by a user in [#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7).
 
 - **No battery level.** It only reports battery low and whether it's plugged in, so it gets Battery low and Plugged in instead of Battery.
-- **Edge and Spot report `auto`.** About 0.1 s after starting, the robot reports its `auto` mode (Home Assistant keeps showing the mode you picked). Whether it really cleans differently isn't known. Its app uses different mode names (Quick, Deep, Edge, Thorough, Spot), and how they map to the commands isn't known yet.
-- **Some replies are dropped.** It sometimes sends replies with a bad checksum. Home Assistant drops those, so the command looks unanswered even if the robot carried it out.
 - **Goes silent when unplugged on the glass.** It keeps cleaning on its backup battery but stops answering on the open connection. Home Assistant disconnects and reconnects on the next check to see the change.
 
 ## Troubleshooting
