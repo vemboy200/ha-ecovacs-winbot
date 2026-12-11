@@ -401,7 +401,7 @@ script:
 - **Error codes aren't decoded yet.** The robot reports numeric codes; they're shown as-is and logged.
 - **Not available yet:** voice language, the Omni station.
 - **Remote control drives for a set time.** There's no hold-to-drive control in Home Assistant's dashboard, and each drive is limited to 10 seconds. A new drive waits for the one before it to finish, and so do other commands sent meanwhile. Driving through an ESPHome Bluetooth proxy hasn't been tested yet, and what the robot does with a drive command during a clean isn't known.
-- **No authentication on the robot.** Anything within Bluetooth range can read its status and probably control it. Nothing an integration can change.
+- **No authentication on the robot.** Anything within Bluetooth range can read its status and control it. Nothing an integration can change.
 
 ## Troubleshooting
 
