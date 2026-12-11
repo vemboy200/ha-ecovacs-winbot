@@ -395,6 +395,28 @@ async def test_started_event(
     assert hass.states.get(EVENT).state == fired
 
 
+async def test_no_started_event_on_return(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_robot: MagicMock,
+    mock_robot_class: MagicMock,
+) -> None:
+    """Returning from idle goes idle -> clean with mode return, which isn't a new clean."""
+    await _setup(hass, mock_config_entry, mock_robot, READY)
+    on_status = mock_robot_class.call_args.kwargs["on_status"]
+
+    on_status(replace(CLEANING, router="return"), Frame(FrameKind.PUSH, "onCleanInfo", None, {}, crc_ok=True))
+    await hass.async_block_till_done()
+    assert hass.states.get(EVENT).state == STATE_UNKNOWN
+
+    on_status(
+        replace(READY, trigger="workComplete", router="return"),
+        Frame(FrameKind.PUSH, "onCleanInfo", None, {}, crc_ok=True),
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get(EVENT).attributes["event_type"] == "returned"
+
+
 async def test_no_started_event_on_first_status(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
