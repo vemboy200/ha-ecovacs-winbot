@@ -4,6 +4,7 @@ It really is a vacuum: suction is what holds it on the glass.
 
 Cleaning modes are exposed as fan speeds (like Roborock does for its modes):
 pick one, then Start uses it; picking one mid-clean switches right away.
+The fan speed values are keys; their names are translated in strings.json.
 
 The drive action (remote control, like the app's joystick) targets this entity.
 """
@@ -51,21 +52,29 @@ class Mode:
 # Values match what the app sent (docs/protocol.md). duration is in minutes;
 # 5 and 10 were both confirmed on the robot.
 MODES: dict[str, Mode] = {
-    "Deep": Mode(CleanMode.DEPTH, border=True),
-    "Edge": Mode(CleanMode.BORDER, border=False),
-    "Spot": Mode(CleanMode.SPOT, border=False),
-    "5 minutes": Mode(CleanMode.DEPTH, border=True, duration=5),
-    "10 minutes": Mode(CleanMode.DEPTH, border=True, duration=10),
+    "deep": Mode(CleanMode.DEPTH, border=True),
+    "edge": Mode(CleanMode.BORDER, border=False),
+    "spot": Mode(CleanMode.SPOT, border=False),
+    "5_minutes": Mode(CleanMode.DEPTH, border=True, duration=5),
+    "10_minutes": Mode(CleanMode.DEPTH, border=True, duration=10),
 }
-DEFAULT_MODE = "Deep"
-# The mode name for each cleaning mode the robot reports.
-MODE_NAMES: dict[str, str] = {CleanMode.DEPTH: "Deep", CleanMode.BORDER: "Edge", CleanMode.SPOT: "Spot"}
+DEFAULT_MODE = "deep"
+# The mode for each cleaning mode the robot reports.
+MODE_NAMES: dict[str, str] = {CleanMode.DEPTH: "deep", CleanMode.BORDER: "edge", CleanMode.SPOT: "spot"}
+# Mode names from v0.2.2 and earlier, still accepted so existing automations keep working.
+OLD_MODE_NAMES: dict[str, str] = {
+    "Deep": "deep",
+    "Edge": "edge",
+    "Spot": "spot",
+    "5 minutes": "5_minutes",
+    "10 minutes": "10_minutes",
+}
 
 
 def _mode_from_status(status: WinbotStatus) -> str | None:
     """Name of the mode the robot reports, if it's one of ours."""
     if status.router == CleanMode.DEPTH and status.duration in (5, 10):
-        return f"{status.duration} minutes"
+        return f"{status.duration}_minutes"
     return MODE_NAMES.get(status.router) if status.router else None
 
 
@@ -94,7 +103,7 @@ class WinbotVacuum(WinbotEntity, StateVacuumEntity):
 
     def __init__(self, coordinator: WinbotCoordinator) -> None:
         """Initialize."""
-        super().__init__(coordinator, StateVacuumEntityDescription(key="vacuum"))
+        super().__init__(coordinator, StateVacuumEntityDescription(key="vacuum", translation_key="vacuum"))
         self._attr_fan_speed_list = list(MODES)
         self._selected = DEFAULT_MODE
 
@@ -155,7 +164,7 @@ class WinbotVacuum(WinbotEntity, StateVacuumEntity):
 
     async def async_clean_spot(self, **kwargs: Any) -> None:
         """Spot clean."""
-        await self._start("Spot")
+        await self._start("spot")
 
     async def async_drive(self, angle: int, speed: int, duration: float) -> None:
         """Drive toward angle at speed 1 to 3 for duration seconds (the drive action; its schema limits the values)."""
@@ -163,6 +172,7 @@ class WinbotVacuum(WinbotEntity, StateVacuumEntity):
 
     async def async_set_fan_speed(self, fan_speed: str, **kwargs: Any) -> None:
         """Pick the cleaning mode; switches immediately if already cleaning."""
+        fan_speed = OLD_MODE_NAMES.get(fan_speed, fan_speed)
         if fan_speed not in MODES:
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
