@@ -1,0 +1,186 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Choisis le Winbot à ajouter. Allume-le d'abord pour que Home Assistant puisse le capter.",
+        "data": {
+          "address": "Robot"
+        },
+        "data_description": {
+          "address": "Winbots que Home Assistant capte actuellement via un adaptateur ou un proxy Bluetooth."
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "Ajouter {name} ?"
+      }
+    },
+    "abort": {
+      "already_configured": "Ce Winbot est déjà configuré.",
+      "no_devices_found": "Aucun Winbot trouvé. Allume-le, ferme l'app ECOVACS HOME et vérifie qu'il est à portée d'un adaptateur ou d'un proxy Bluetooth.",
+      "not_supported": "Cet appareil n'est pas un Winbot pris en charge."
+    },
+    "error": {
+      "cannot_connect": "Impossible de se connecter au Winbot. Vérifie qu'il est allumé, ferme l'app ECOVACS HOME (le robot n'accepte qu'une connexion) et réessaie.",
+      "unknown": "Erreur inattendue"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "attached": {
+        "name": "Collé à la vitre"
+      },
+      "out_of_water": {
+        "name": "Réservoir vide"
+      }
+    },
+    "button": {
+      "spray": {
+        "name": "Pulvériser"
+      },
+      "wheels_backward": {
+        "name": "Tourner les chenilles en arrière"
+      },
+      "wheels_forward": {
+        "name": "Tourner les chenilles en avant"
+      }
+    },
+    "event": {
+      "cleaning": {
+        "name": "Lavage",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "started": "Démarré",
+              "finished": "Lavage terminé",
+              "returned": "Retour terminé",
+              "interrupted": "Interrompu",
+              "error": "Erreur",
+              "out_of_water": "Réservoir vide"
+            }
+          },
+          "source": {
+            "name": "Lancé depuis",
+            "state": {
+              "button": "Bouton du robot",
+              "app": "App ou Home Assistant"
+            }
+          }
+        }
+      },
+      "bumper": {
+        "name": "Pare-chocs",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "bumped": "Choc"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "volume": {
+        "name": "Volume de la voix"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "État",
+        "state": {
+          "off": "Éteint",
+          "idle": "Inactif",
+          "cleaning": "Lavage",
+          "paused": "En pause",
+          "returning": "Retour",
+          "remote_control": "Télécommande"
+        }
+      },
+      "clean_mode": {
+        "name": "Mode de lavage",
+        "state": {
+          "depth": "Profond",
+          "auto": "Auto",
+          "border": "Bords",
+          "spot": "Zone",
+          "return": "Retour",
+          "control": "Télécommande"
+        }
+      },
+      "error": {
+        "name": "Code d'erreur"
+      },
+      "charge_count": {
+        "name": "Nombre de charges"
+      },
+      "no_water_count": {
+        "name": "Nombre de réservoirs vides"
+      },
+      "fall_count": {
+        "name": "Nombre de chutes"
+      },
+      "last_trigger": {
+        "name": "Dernier déclencheur",
+        "state": {
+          "button": "Bouton du robot",
+          "app": "App ou Home Assistant",
+          "work_complete": "Travail terminé"
+        }
+      }
+    },
+    "switch": {
+      "auto_spray": {
+        "name": "Pulvérisation automatique"
+      },
+      "connection": {
+        "name": "Connexion Bluetooth"
+      }
+    },
+    "vacuum": {
+      "vacuum": {
+        "state_attributes": {
+          "fan_speed": {
+            "state": {
+              "deep": "Profond",
+              "edge": "Bords",
+              "spot": "Zone",
+              "5_minutes": "5 minutes",
+              "10_minutes": "10 minutes"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "command_failed": {
+      "message": "Le Winbot n'a pas accepté la commande : {error}"
+    },
+    "unknown_mode": {
+      "message": "Mode de lavage inconnu « {mode} ». Choisis parmi : {modes}."
+    },
+    "not_on_glass": {
+      "message": "Le Winbot n'est pas collé à la vitre."
+    }
+  },
+  "services": {
+    "drive": {
+      "name": "Piloter",
+      "description": "Déplace le Winbot sur la vitre dans n'importe quelle direction, comme le joystick de l'app. Il s'arrête tout seul environ une seconde après la fin du déplacement.",
+      "fields": {
+        "angle": {
+          "name": "Direction",
+          "description": "Direction sur la vitre en degrés : 0 ou 360 en haut, 90 à droite, 180 en bas, 270 à gauche, ou entre les deux. Le robot se tourne d'abord dans cette direction."
+        },
+        "speed": {
+          "name": "Vitesse",
+          "description": "1 (lent) à 3 (rapide)."
+        },
+        "duration": {
+          "name": "Durée",
+          "description": "Durée du déplacement en secondes. 0 = petit coup."
+        }
+      }
+    }
+  }
+}
