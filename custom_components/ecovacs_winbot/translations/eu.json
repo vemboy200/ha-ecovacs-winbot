@@ -1,0 +1,186 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Aukeratu konfiguratu nahi duzun Winbot-a. Piztu lehenik, Home Assistant-ek detekta dezan.",
+        "data": {
+          "address": "Robota"
+        },
+        "data_description": {
+          "address": "Home Assistant-ek une honetan Bluetooth egokigailu edo proxy baten bidez detekta ditzakeen Winbot-ak."
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "{name} konfiguratu nahi duzu?"
+      }
+    },
+    "abort": {
+      "already_configured": "Winbot hau konfiguratuta dago jada.",
+      "no_devices_found": "Ez da Winbot-ik aurkitu. Piztu, itxi ECOVACS HOME aplikazioa eta ziurtatu Bluetooth egokigailu edo proxy baten irismenean dagoela.",
+      "not_supported": "Gailu hau ez da Winbot bateragarria."
+    },
+    "error": {
+      "cannot_connect": "Ezin izan da Winbot-arekin konektatu. Ziurtatu piztuta dagoela, itxi ECOVACS HOME aplikazioa (robotak konexio bakarra onartzen du) eta saiatu berriro.",
+      "unknown": "Ustekabeko errorea"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "attached": {
+        "name": "Kristalari itsatsita"
+      },
+      "out_of_water": {
+        "name": "Urik gabe"
+      }
+    },
+    "button": {
+      "spray": {
+        "name": "Ihinztatu"
+      },
+      "wheels_backward": {
+        "name": "Biratu gurpilak atzera"
+      },
+      "wheels_forward": {
+        "name": "Biratu gurpilak aurrera"
+      }
+    },
+    "event": {
+      "cleaning": {
+        "name": "Garbiketa",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "started": "Hasita",
+              "finished": "Garbiketa amaituta",
+              "returned": "Itzulera amaituta",
+              "interrupted": "Etenda",
+              "error": "Errorea",
+              "out_of_water": "Urik gabe"
+            }
+          },
+          "source": {
+            "name": "Nondik hasi den",
+            "state": {
+              "button": "Robotaren botoia",
+              "app": "Aplikazioa edo Home Assistant"
+            }
+          }
+        }
+      },
+      "bumper": {
+        "name": "Talka-babeslea",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "bumped": "Talka detektatu da"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "volume": {
+        "name": "Ahotsaren bolumena"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Egoera",
+        "state": {
+          "off": "Itzalita",
+          "idle": "Inaktibo",
+          "cleaning": "Garbitzen",
+          "paused": "Pausatuta",
+          "returning": "Itzultzen",
+          "remote_control": "Urruneko kontrola"
+        }
+      },
+      "clean_mode": {
+        "name": "Garbiketa modua",
+        "state": {
+          "depth": "Sakona",
+          "auto": "Automatikoa",
+          "border": "Ertzak",
+          "spot": "Puntuala",
+          "return": "Itzulera",
+          "control": "Urruneko kontrola"
+        }
+      },
+      "error": {
+        "name": "Errore-kodea"
+      },
+      "charge_count": {
+        "name": "Karga kopurua"
+      },
+      "no_water_count": {
+        "name": "Urik gabe egondako aldiak"
+      },
+      "fall_count": {
+        "name": "Erorketa kopurua"
+      },
+      "last_trigger": {
+        "name": "Azken abiarazlea",
+        "state": {
+          "button": "Robotaren botoia",
+          "app": "Aplikazioa edo Home Assistant",
+          "work_complete": "Lana osatuta"
+        }
+      }
+    },
+    "switch": {
+      "auto_spray": {
+        "name": "Ihinztatze automatikoa"
+      },
+      "connection": {
+        "name": "Bluetooth konexioa"
+      }
+    },
+    "vacuum": {
+      "vacuum": {
+        "state_attributes": {
+          "fan_speed": {
+            "state": {
+              "deep": "Sakona",
+              "edge": "Ertzak",
+              "spot": "Puntuala",
+              "5_minutes": "5 minutu",
+              "10_minutes": "10 minutu"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "command_failed": {
+      "message": "Winbot-ak ez du komandoa onartu: {error}"
+    },
+    "unknown_mode": {
+      "message": "Garbiketa modu ezezaguna: \"{mode}\". Aukeratu hauetako bat: {modes}."
+    },
+    "not_on_glass": {
+      "message": "Winbot-a ez dago kristalari itsatsita."
+    }
+  },
+  "services": {
+    "drive": {
+      "name": "Mugitu",
+      "description": "Winbot-a leihoan zehar mugitzen du edozein norabidetan, aplikazioaren joystickaren antzera. Mugimendua amaitu eta segundo bat ingurura gelditzen da berez.",
+      "fields": {
+        "angle": {
+          "name": "Norabidea",
+          "description": "Norabidea leihoan, gradutan: 0 edo 360 gora, 90 eskuinera, 180 behera, 270 ezkerrera, edo tarteko edozein balio. Robota lehenik norabide horretara biratzen da."
+        },
+        "speed": {
+          "name": "Abiadura",
+          "description": "1 (motela) eta 3 (azkarra) artean."
+        },
+        "duration": {
+          "name": "Iraupena",
+          "description": "Zenbat denboraz jarraitu behar duen mugitzen, segundotan. 0 bultzada labur bat da."
+        }
+      }
+    }
+  }
+}
