@@ -241,6 +241,7 @@ From an app capture (2026-11-22) and `tools/winbot_drive.py` on the window (2026
 - **`angle` is a direction on the window, in degrees:** 360 up, 180 down, 90 right, 270 left, and in between works too (45 drove diagonally to the upper right). The robot first turns to face that way, then drives. It may reverse instead of turning around: facing right, 270 made it back up to the left.
 - **`speed` is 1 to 3**, faster as it goes up (the app sends 2). 4 and 5 were accepted but looked slower than 3, so values above 3 seem to fall back to a slower speed.
 - **Collisions:** each hit while driving gave one `onCollision` `br,` and the robot went idle about a second later. Once, left pressed against the right edge, it repeated about once a second; bumper taps while it sat idle may report nothing.
+- **During a clean** (2026-12-12, W2 Pro Omni, twice, from Home Assistant): a drive switches the robot from `clean` to `move` right away, and about a second after the drive it goes `idle` with trigger `app`. The clean doesn't resume.
 
 The `drive` action, on the vacuum entity, takes `angle` (0 to 360), `speed` (1 to 3, default 2) and `duration` (0 to 10 seconds, default 1), repeats `wheelMove` every 100 ms for the duration, then stops. It sends 360 for an angle of 0, since 360 is what the app sends. It was tested from Home Assistant with the README's D-pad card (2026-11-26). Home Assistant's dashboard has no hold-to-drive control, so from a dashboard each press is one drive of a fixed length, not the app's continuous joystick.
 

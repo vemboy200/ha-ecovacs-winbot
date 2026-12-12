@@ -403,6 +403,7 @@ These apply to every model tested so far (see [Supported devices](#supported-dev
 - **Events are only seen while connected.** If the connection drops (weak signal) and the robot finishes or errors before Home Assistant gets back in, the Done cleaning event fires on the next status check only if Home Assistant knew a clean was running, and an error that already cleared is missed.
 - **Battery is 5 steps**, not a real percentage, on models that report a level.
 - **Remote control drives for a set time.** There's no hold-to-drive control in Home Assistant's dashboard, and each drive is limited to 10 seconds. A new drive waits for the one before it to finish, and so do other commands sent meanwhile.
+- **Driving during a clean ends the clean** (tested on the W2 Pro Omni). The robot goes to remote control, then idle when the drive finishes, and doesn't resume cleaning; start it again afterwards.
 - **No authentication on the robot.** Anything within Bluetooth range can read its status and control it. Since the robot takes only one connection, anything that connects first also keeps Home Assistant and the app out until it lets go. Nothing an integration can change.
 
 ### Winbot Mini 2
