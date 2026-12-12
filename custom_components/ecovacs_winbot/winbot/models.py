@@ -50,7 +50,7 @@ class WinbotStatus:
     firmware: str | None = None  # SVER
     ota_version: str | None = None  # getOTAStatus ver; matches SVER on the W2 Pro Omni
     model_id: str | None = None  # MID
-    # The whole getRobotInfo section, including BVER and VVER, whose meaning isn't known.
+    # The whole getRobotInfo section, including VVER (voice pack) and BVER (meaning unknown).
     robot_info: dict[str, Any] = field(default_factory=dict)
     extra: dict[str, Any] = field(default_factory=dict)
 

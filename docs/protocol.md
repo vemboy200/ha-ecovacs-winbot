@@ -81,7 +81,7 @@ Request data: `{"timestamp": <unix seconds>}`. One reply carries the whole statu
 | `getError` | `code` (list) | `[0]` = no error. See [Errors](#errors) |
 | `getOTAStatus` | `status`, `progress`, `ver` | `ver` matches `SVER` on the W2 Pro Omni. On the Mini 2 it's the only firmware version, and the integration falls back to it |
 | `getSprayInfo` | `auto` | Automatic spraying. `water` is only ever pushed, see `onSprayInfo` |
-| `getVoice` | `using`, `support`, `value` | `value` is the volume. `using` is the voice language (`fr` on a Mini 2) and `support` the list it offers (`zh,hk,en,de,fr,it,es,ru,ko,ja,pl,he,tr`) |
+| `getVoice` | `using`, `support`, `value` | `value` is the volume. `using` is the voice language (`en` on the W2 Pro Omni as delivered, `fr` on a Mini 2). `support` is the list of languages the robot can download, not what it has: `zh,hk,en,de,fr,it,es,ru,ko,ja,pl` on the W2 Pro Omni, plus `he,tr` on the Mini 2. See [Voice language](#voice-language) |
 | `getGlassType` | `type`, `area` | W2 Pro Omni only; not in the Mini 2's reply. Values not decoded |
 | `getCastersInfo` | `casters` | Mini 2 only (`0` seen). Meaning unknown |
 
@@ -98,7 +98,8 @@ The integration gives models with a level a Battery sensor, and models without o
 
 - `MID` is Ecovacs's product class id, also in the advertised name: a random code per product and region (`b7oysg` = W2 Pro Omni, `W2_STATION_HIGH_LEVEL_AMR`). Names for the Winbot ids are in `custom_components/ecovacs_winbot/winbot/products.py`, from Ecovacs's product catalog (`pim/product/getProductIotMap`) as saved by ecovacs-deebot.js.
 - `SVER` is the W2 Pro Omni's main firmware (`getOTAStatus.ver` matches it).
-- `BVER` (`K13_V316.03.08` on both models) and `VVER` (`10.0.8` on the W2 Pro Omni, `100.4.8.2` on the Mini 2) are unknown. `BVER` shares the `K13_V316` prefix with the BLE module's software revision but not the number, and the app logs both under a `VoiceSetting` tag, so `VVER` may be the voice pack (*guess*).
+- `VVER` is the voice pack version: on the W2 Pro Omni it went from `10.0.8` (English) to `100.6.8` when the app downloaded Mexican Spanish. The Mini 2 reports `100.4.8.2` with French.
+- `BVER` (`K13_V316.03.08` on both models) is unknown. It shares the `K13_V316` prefix with the BLE module's software revision but not the number.
 - `SN`, `MAC` and `DID` identify the robot. The integration keeps them out of its logs.
 
 ### Errors
@@ -166,6 +167,7 @@ What the integration sends: `start` with the content above for the chosen mode (
 | Command | Data | Reply | Notes |
 |---|---|---|---|
 | `setVoice` | `{"value": 0-63}` | `{using, support, value}` | Voice volume. The app sent 7, 14, 21. A 0-100 sweep: 0-63 accepted and echoed, anything higher clamped to 63. The robot beeps at the new volume each time. Works on the Mini 2 |
+| `setVoice` | `{"using": "<language>"}` | `{using, support, value}` | Voice language. Any language in `support` is accepted, echoed and kept, but the robot goes silent unless it's the installed one. See [Voice language](#voice-language) |
 | `setSprayInfo` | `{"auto": 0 \| 1}` | `{auto}` | Automatic spraying off/on |
 | `sprayWater` | `{"direction": "auto"}` | `{success: 1}` | Spray once now. Works on the Mini 2 |
 | `wheelsStart` | `{"direction": "forward" \| "backward"}` | `code 0` | Wheel cleaning: spins the treads in that direction for about 5 s, then they stop by themselves (tested 2026-11-26 with the robot off the glass, held). No push before, during or after, and no stop command is needed. Sending the other direction mid-spin reverses the treads right away and restarts the timer. The integration offers it only while the robot isn't on the glass |
@@ -269,6 +271,16 @@ The W2 Pro Omni was plugged in already full (battery LEDs steady, which on this 
 
 Unplugged mid-clean while on the glass, the Mini 2 kept going on its backup battery, pushed `onError` `3007` twice, and then stopped answering on the open connection. Only a new connection saw the change (`isEnergize: 0, isLow: 1`, errors `[3007, 3007, 3022]`). So when the robot stops answering, the integration disconnects, and the next check reconnects. Off the glass, the Mini 2 switches off at once when unplugged.
 
+## Voice language
+
+Tested on the W2 Pro Omni (2026-12-12):
+
+- The robot holds **one voice pack at a time**. The ECOVACS HOME app downloads a new language from Ecovacs's servers and sends it to the robot (presumably over Bluetooth, since the robot has no other link to the phone), which is slow and replaces the old pack. `VVER` changes with it.
+- `setVoice {"using": "de"}` on the English pack was accepted, and `getVoice` read `de` afterwards, but the robot went silent: no prompts, no error. The same happened with `es`. Setting `en` again brought the voice back, with the welcome prompt.
+- After the app installed Mexican Spanish, `using` read `es` (no separate code for the variant), and `setVoice {"using": "en"}` made the robot silent until it was set back to `es`.
+
+So `setVoice` with `using` can only mute the robot, and the integration doesn't offer a language select.
+
 ## Winbot Mini 2 differences
 
 | | W2 Pro Omni | Mini 2 |
@@ -290,5 +302,4 @@ Unplugged mid-clean while on the glass, the Mini 2 kept going on its backup batt
 - What `border`, `direction` and `glass_type` values do, and what `water` reads when the tank has water.
 - What `wheelsStart` does while the robot is on the glass (only tested off it), and what `wheelMove` does during a clean.
 - Whether the app varies `speed` with how far the joystick is pushed, whether it sends anything on release, and whether other `wheelMove` `act` values exist.
-- What `setVoice` needs to change the voice language (`using`).
 - Whether the station (`WINBASE`) has anything useful.

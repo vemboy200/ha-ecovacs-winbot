@@ -20,7 +20,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: WinbotC
     """Return diagnostics for a config entry."""
     coordinator = entry.runtime_data
     status = asdict(coordinator.data)
-    # Raw getRobotInfo, with every version the robot reports (SVER firmware, BVER, VVER, MID).
+    # Raw getRobotInfo, with every version the robot reports (SVER firmware, VVER voice pack, BVER, MID).
     robot_info = status.pop("robot_info")
     return {
         "entry_data": async_redact_data(dict(entry.data), TO_REDACT),
