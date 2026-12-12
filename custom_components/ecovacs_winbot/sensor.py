@@ -27,6 +27,8 @@ STATE_OFF = "off"
 CLEAN_MODES = ["depth", "auto", "border", "spot", "return", "control"]
 # The robot's trigger values, as state keys (which have to be lowercase).
 TRIGGER_STATES = {trigger: trigger.replace("workComplete", "work_complete") for trigger in TRIGGERS}
+# An "app" trigger known to come from Home Assistant.
+STATE_HOME_ASSISTANT = "home_assistant"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -53,15 +55,6 @@ SENSORS: tuple[WinbotSensorDescription, ...] = (
         device_class=SensorDeviceClass.ENUM,
         options=CLEAN_MODES,
         value_fn=lambda s: s.router if s.router in CLEAN_MODES else None,
-    ),
-    WinbotSensorDescription(
-        key="last_trigger",
-        translation_key="last_trigger",
-        device_class=SensorDeviceClass.ENUM,
-        options=list(TRIGGER_STATES.values()),
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-        value_fn=lambda s: TRIGGER_STATES.get(s.trigger) if s.trigger else None,
     ),
     WinbotSensorDescription(
         key="error",
@@ -115,6 +108,7 @@ async def async_setup_entry(
         [
             WinbotStatusSensor(coordinator),
             WinbotSignalSensor(coordinator),
+            WinbotLastTriggerSensor(coordinator),
             *(WinbotSensor(coordinator, d) for d in SENSORS if d.exists_fn(coordinator.model_id)),
             *(WinbotStatsSensor(coordinator, d) for d in STATS_SENSORS),
         ]
@@ -205,3 +199,29 @@ class WinbotSignalSensor(WinbotEntity, SensorEntity):
     def native_value(self) -> int | None:
         """Return the RSSI in dBm."""
         return self.coordinator.rssi
+
+
+class WinbotLastTriggerSensor(WinbotEntity, SensorEntity):
+    """What the robot says caused its last state change, with Home Assistant told apart when known."""
+
+    def __init__(self, coordinator: WinbotCoordinator) -> None:
+        """Initialize."""
+        super().__init__(
+            coordinator,
+            SensorEntityDescription(
+                key="last_trigger",
+                translation_key="last_trigger",
+                device_class=SensorDeviceClass.ENUM,
+                options=[*TRIGGER_STATES.values(), STATE_HOME_ASSISTANT],
+                entity_category=EntityCategory.DIAGNOSTIC,
+                entity_registry_enabled_default=False,
+            ),
+        )
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the trigger, or Home Assistant when it was HA's own command."""
+        trigger = self.coordinator.data.trigger
+        if trigger == "app" and self.coordinator.trigger_from_ha:
+            return STATE_HOME_ASSISTANT
+        return TRIGGER_STATES.get(trigger) if trigger else None

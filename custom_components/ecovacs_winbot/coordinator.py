@@ -38,6 +38,7 @@ from .const import (
     EVENT_RETURNED,
     EVENT_STARTED,
     FALLBACK_AVAILABILITY_SECONDS,
+    HA_TRIGGER_WINDOW_SECONDS,
     IDLE_CHECK_INTERVAL,
     IDLE_RELEASE_AFTER,
     TRIGGERS,
@@ -105,6 +106,10 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
         # connect and after those, not on every status check.
         self._stats_due = True
         self.rssi: int | None = None
+        # Whether the last "app" trigger came from Home Assistant (the robot reports the app and
+        # HA alike). Only known when it arrived right after HA's own command on the same connection.
+        self.trigger_from_ha = False
+        self._command_time: float | None = None
         self.model_id = self._initial_model_id()
         self._device_info_written: tuple[str | None, ...] = (None, None, None)
         self._rssi_written: tuple[int | None, float] = (None, 0.0)
@@ -326,8 +331,20 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
         return self._connected
 
     @callback
+    def _forget_trigger_source(self) -> None:
+        """On a new connection: the app may have used the robot while HA wasn't connected."""
+        self.trigger_from_ha = False
+        self._command_time = None
+
+    @callback
     def _handle_new_status(self, status: WinbotStatus) -> None:
         old = self.data
+        if (status.state, status.trigger) != (old.state, old.trigger):
+            self.trigger_from_ha = (
+                status.trigger == "app"
+                and self._command_time is not None
+                and time.monotonic() - self._command_time <= HA_TRIGGER_WINDOW_SECONDS
+            )
         if status.error_codes != old.error_codes and any(status.error_codes):
             # Error codes aren't mapped to meanings yet; log them with the context we have.
             _LOGGER.warning(
@@ -380,6 +397,7 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
         async with self._lock:
             try:
                 client = self._get_client()
+                fresh = not client.is_connected
                 status = await client.get_info()
             except WinbotTimeoutError as err:
                 _LOGGER.debug("%s: status check failed: %s", self.address, err)
@@ -391,6 +409,8 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
             except WinbotError as err:
                 _LOGGER.debug("%s: status check failed: %s", self.address, err)
                 return
+            if fresh:
+                self._forget_trigger_source()
             self._handle_new_status(status)
             if self._stats_due:
                 await self._async_read_stats(client)
@@ -473,10 +493,17 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
             if not client.is_connected:
                 # Fresh connection: get the full status first, so the UI is
                 # current right away and pause/stop use the real cleaning mode.
-                self._handle_new_status(await client.get_info())
+                status = await client.get_info()
+                self._forget_trigger_source()
+                self._handle_new_status(status)
             if needs_glass and self.data.attached is False:
                 raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_on_glass")
-            await getattr(client, method)(*args, **kwargs)
+            self._command_time = time.monotonic()
+            try:
+                await getattr(client, method)(*args, **kwargs)
+            finally:
+                # A drive lasts up to 10 s, and the robot goes idle about a second after it.
+                self._command_time = time.monotonic()
         # The robot pushes onCleanInfo after clean commands; this covers a late push.
         self._handle_new_status(client.status)
 
