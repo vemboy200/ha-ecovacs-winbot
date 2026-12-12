@@ -20,7 +20,8 @@ FALLBACK_AVAILABILITY_SECONDS = 120
 RSSI_MAX_AGE_SECONDS = FALLBACK_AVAILABILITY_SECONDS
 
 # What the robot reports as the cause of a state change (`trigger`). New ones are logged for reporting.
-TRIGGERS = ["button", "app", "workComplete"]
+# bpc: the robot stopped mid-clean because its wiping pad is dirty (it says so out loud).
+TRIGGERS = ["button", "app", "workComplete", "bpc"]
 
 # A trigger of "app" arriving this soon after a command from Home Assistant is counted as Home
 # Assistant's. The robot pushes its new state about 0.2 s after a clean command, and goes idle about
@@ -33,6 +34,7 @@ EVENT_INTERRUPTED = "interrupted"
 EVENT_ERROR = "error"
 EVENT_STARTED = "started"
 EVENT_OUT_OF_WATER = "out_of_water"
+EVENT_PAD_DIRTY = "pad_dirty"
 EVENT_BUMPED = "bumped"
 
 # Remote control (the drive action). The robot stops by itself about a second after the last
