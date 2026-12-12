@@ -113,7 +113,7 @@ There are no options to configure afterwards.
 | Last trigger | Sensor (diagnostic, disabled by default) | What the robot says caused its last state change: Robot button, App or Home Assistant (the robot doesn't tell them apart), or Work complete. The same value is also the Status sensor's `last_trigger` attribute |
 | Error code | Sensor (diagnostic) | Raw error codes; `0` means no error |
 | Charge count, Out of water count, Fall count | Sensor (diagnostic) | Lifetime counters the robot keeps: how many times it was charged, ran out of water, and fell (the robot's `fall_count`, which has stayed at 0 so far). The robot reports more statistics (windows and area cleaned, button presses, battery temperature), but their layout isn't decoded yet; they're included in diagnostics |
-| Signal strength | Sensor (diagnostic) | Bluetooth signal of the robot's advertisements, as heard by the best adapter or proxy |
+| Signal strength | Sensor (diagnostic) | Bluetooth signal of the robot's advertisements, as heard by the best adapter or proxy. Unknown while Home Assistant is connected, since the robot doesn't advertise then |
 
 While the robot is off, everything except Status, Cleaning, Bluetooth connection and Signal strength shows as unavailable.
 
@@ -124,7 +124,7 @@ While the robot is off, everything except Status, Cleaning, Bluetooth connection
 - **Backup:** Home Assistant also asks for the full status (`getInfo`) every 60 seconds while cleaning and every 2 minutes while idle, and reconnects if the connection dropped.
 - **After 15 minutes idle**, Home Assistant lets go of the robot and stops checking, so the robot can switch itself off. Idle means no cleaning, no presses of the robot's buttons and no commands from Home Assistant; battery updates don't count. While it's charging Home Assistant stays connected, and the 15 minutes start when it's unplugged. The connection doesn't keep it on: once the battery is full, the robot switches itself off on the charger anyway (seen about 10 minutes after it was plugged in already full), and Home Assistant shows it as Off a few minutes later. It connects again when the robot is switched back on or when you use any of its controls in Home Assistant.
 - **Every new connection** starts by reading the full status.
-- **Signal strength** comes from the robot's advertisements, not the connection. It's refreshed every 60 seconds while cleaning and every 2 minutes otherwise, including while Home Assistant has let go or Bluetooth connection is off, and right away when it moves by 3 dBm or more in an advertisement Home Assistant passes on.
+- **Signal strength** comes from the robot's advertisements, not the connection. It's refreshed every 60 seconds while cleaning and every 2 minutes otherwise, including while Home Assistant has let go or Bluetooth connection is off, and right away when it moves by 3 dBm or more in an advertisement Home Assistant passes on. The robot stops advertising while Home Assistant is connected, so after 2 minutes without an advertisement the sensor shows unknown instead of a reading that can be from another adapter or proxy, far from where the robot is now.
 - **Lifetime counters** are read when Home Assistant connects, after a clean finishes and when charging starts, since they don't change otherwise.
 
 Because the robot accepts only one Bluetooth connection at a time, the ECOVACS HOME app (or anything else) can't connect while Home Assistant is connected. Turn off **Bluetooth connection** for that.
