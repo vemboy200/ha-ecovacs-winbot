@@ -36,7 +36,7 @@ class WinbotStatus:
     battery_low: bool | None = None
     attached: bool | None = None  # adsorption (suction on)
     state: str | None = None  # raw: idle / clean / move
-    trigger: str | None = None  # raw: button / app / workComplete
+    trigger: str | None = None  # raw: button / app / workComplete / bpc
     router: str | None = None  # raw clean mode
     motion_state: str | None = None  # working / pause
     border: int | None = None
@@ -78,6 +78,11 @@ class WinbotStatus:
     def finished(self) -> bool:
         """Return True if the last clean ended on its own."""
         return self.state == "idle" and self.trigger == "workComplete"
+
+    @property
+    def pad_dirty(self) -> bool:
+        """Return True if the robot stopped because its wiping pad is dirty."""
+        return self.state == "idle" and self.trigger == "bpc"
 
     @property
     def battery_percent(self) -> int | None:

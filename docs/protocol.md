@@ -121,9 +121,10 @@ The integration's Error code sensor shows the codes as they come, comma-separate
 | `clean` | `app` | Cleaning, started or changed from the app or Home Assistant (both report `app`) |
 | `idle` | `app` | Stopped from the app or Home Assistant |
 | `idle` | `workComplete` | **Cleaning finished**, also after a `return` |
+| `idle` | `bpc` | **Stopped because the wiping pad is dirty.** The robot stops mid-clean without its usual end sound and says the wiping pad is dirty (three times). Seen 4 times on 2026-12-12 (W2 Pro Omni) after several cleans in a row on the same pad, in deep, edge and timed modes; the push came at the same moment as the voice prompt. What the letters stand for isn't known |
 | `move` | `app` | Remote-control driving (router `control`) |
 
-Pause shows as state `clean` with motionState `pause`. A stop from the app or button is `idle` + `app`/`button`, never `workComplete`, so a "finished" event can key on `workComplete` alone.
+Pause shows as state `clean` with motionState `pause`. A stop from the app or button is `idle` + `app`/`button`, never `workComplete`, so a "finished" event can key on `workComplete` alone. A dirty-pad stop (`bpc`) isn't a finish either: the window may not be done.
 
 - `cleanState.router` is the current mode: `depth`, `auto`, `border`, `spot`, `return`, `control` seen. Pressing the W2 Pro Omni's mode button switched depth → auto, and `border` went 1 → 0 at the same time (*meaning unconfirmed*).
 - A return from idle goes `idle` → `clean` with router `return`, then `idle` + `workComplete`. It isn't a new clean, so the integration doesn't fire `started` for it.

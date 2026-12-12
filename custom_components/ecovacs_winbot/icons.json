@@ -34,7 +34,8 @@
           "returned": "mdi:keyboard-return",
           "interrupted": "mdi:power-plug-off",
           "error": "mdi:alert-circle",
-          "out_of_water": "mdi:water-off"
+          "out_of_water": "mdi:water-off",
+          "pad_dirty": "mdi:alert-outline"
         }
       },
       "bumper": {
