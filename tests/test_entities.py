@@ -559,7 +559,6 @@ async def test_signal_strength(
 
 async def test_signal_strength_goes_stale(
     hass: HomeAssistant,
-    freezer: FrozenDateTimeFactory,
     mock_config_entry: MockConfigEntry,
     mock_robot: MagicMock,
 ) -> None:
@@ -569,33 +568,37 @@ async def test_signal_strength_goes_stale(
     the whole clean, heard by an adapter or proxy far from where the robot is now.
     """
     await _setup(hass, mock_config_entry, mock_robot, CLEANING)
-    last = make_service_info(ADDRESS, NAME, rssi=-91)
-    with patch(
-        "custom_components.ecovacs_winbot.coordinator.bluetooth.async_last_service_info", return_value=last
-    ):
-        freezer.tick(ACTIVE_POLL_INTERVAL)
-        async_fire_time_changed(hass)
-        await hass.async_block_till_done()
-        assert hass.states.get(SIGNAL).state == "-91"
+    coordinator = mock_config_entry.runtime_data
+    heard = 1000.0
+    info = make_service_info(ADDRESS, NAME, rssi=-91, heard=heard)
 
-        # No newer advertisement: still shown at 120 s, unknown after that.
-        freezer.tick(ACTIVE_POLL_INTERVAL)
-        async_fire_time_changed(hass)
-        await hass.async_block_till_done()
-        assert hass.states.get(SIGNAL).state == "-91"
-        freezer.tick(ACTIVE_POLL_INTERVAL)
-        async_fire_time_changed(hass)
-        await hass.async_block_till_done()
-        assert hass.states.get(SIGNAL).state == STATE_UNKNOWN
+    def refresh(now: float) -> None:
+        with (
+            patch(
+                "custom_components.ecovacs_winbot.coordinator.bluetooth.async_last_service_info",
+                return_value=info,
+            ),
+            # Bluetooth's own clock, which frozen time doesn't cover on every system.
+            patch("custom_components.ecovacs_winbot.coordinator.bluetooth.MONOTONIC_TIME", return_value=now),
+        ):
+            coordinator._refresh_rssi()
+
+    refresh(heard + 60)
+    await hass.async_block_till_done()
+    assert hass.states.get(SIGNAL).state == "-91"
+
+    # No newer advertisement: still shown at 120 s, unknown after that.
+    refresh(heard + 120)
+    await hass.async_block_till_done()
+    assert hass.states.get(SIGNAL).state == "-91"
+    refresh(heard + 121)
+    await hass.async_block_till_done()
+    assert hass.states.get(SIGNAL).state == STATE_UNKNOWN
 
     # Advertising again (after the clean): a reading shows up again.
-    with patch(
-        "custom_components.ecovacs_winbot.coordinator.bluetooth.async_last_service_info",
-        return_value=make_service_info(ADDRESS, NAME, rssi=-52),
-    ):
-        freezer.tick(ACTIVE_POLL_INTERVAL)
-        async_fire_time_changed(hass)
-        await hass.async_block_till_done()
+    info = make_service_info(ADDRESS, NAME, rssi=-52, heard=heard + 300)
+    refresh(heard + 301)
+    await hass.async_block_till_done()
     assert hass.states.get(SIGNAL).state == "-52"
 
 
