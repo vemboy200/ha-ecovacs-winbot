@@ -121,7 +121,7 @@ The integration's Error code sensor shows the codes as they come, comma-separate
 | `clean` | `app` | Cleaning, started or changed from the app or Home Assistant (both report `app`) |
 | `idle` | `app` | Stopped from the app or Home Assistant |
 | `idle` | `workComplete` | **Cleaning finished**, also after a `return` |
-| `idle` | `bpc` | **Stopped because the wiping pad is dirty.** The robot stops mid-clean without its usual end sound and says the wiping pad is dirty (three times). Seen 4 times on 2026-12-12 (W2 Pro Omni) after several cleans in a row on the same pad, in deep, edge and timed modes; the push came at the same moment as the voice prompt. What the letters stand for isn't known |
+| `idle` | `bpc` | **Stopped because the wiping pad is dirty.** The robot stops mid-clean without its usual end sound and says the wiping pad is dirty (three times). Seen 4 times on 2026-12-12 (W2 Pro Omni) after several cleans in a row on the same pad, in deep, edge and timed modes; the push came at the same moment as the voice prompt. The ECOVACS HOME app then shows "Please re-adhere it to the same glass. After washing the cleaning cloth and placing it back on the same glass, WINBOT will automatically clean the remaining glass", so the robot remembers where it stopped (what the resume looks like in the protocol isn't known yet). What the letters stand for isn't known; "breakpoint continue" would fit |
 | `move` | `app` | Remote-control driving (router `control`) |
 
 Pause shows as state `clean` with motionState `pause`. A stop from the app or button is `idle` + `app`/`button`, never `workComplete`, so a "finished" event can key on `workComplete` alone. A dirty-pad stop (`bpc`) isn't a finish either: the window may not be done.
