@@ -124,7 +124,8 @@
         "state": {
           "button": "Bouton du robot",
           "app": "App ou Home Assistant",
-          "work_complete": "Travail terminé"
+          "work_complete": "Travail terminé",
+          "home_assistant": "Home Assistant"
         }
       }
     },
