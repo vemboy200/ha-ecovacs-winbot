@@ -404,6 +404,7 @@ These apply to every model tested so far (see [Supported devices](#supported-dev
 - **Battery is 5 steps**, not a real percentage, on models that report a level.
 - **Remote control drives for a set time.** There's no hold-to-drive control in Home Assistant's dashboard, and each drive is limited to 10 seconds. A new drive waits for the one before it to finish, and so do other commands sent meanwhile.
 - **Driving during a clean ends the clean** (tested on the W2 Pro Omni). The robot goes to remote control, then idle when the drive finishes, and doesn't resume cleaning; start it again afterwards.
+- **The voice language can't be changed from Home Assistant.** The robot holds one voice language at a time, and a new one has to be downloaded from Ecovacs's servers through the ECOVACS HOME app, which replaces the old one (tested on the W2 Pro Omni).
 - **No authentication on the robot.** Anything within Bluetooth range can read its status and control it. Since the robot takes only one connection, anything that connects first also keeps Home Assistant and the app out until it lets go. Nothing an integration can change.
 
 ### Winbot Mini 2
@@ -423,7 +424,7 @@ Found by a user in [#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7)
 
 **The ECOVACS HOME app can't connect.** Home Assistant holds the connection while the robot is on. Turn off **Bluetooth connection**.
 
-**Diagnostics.** Go to **Settings → Devices & services → Ecovacs Winbot**, open the menu (⋮) on the robot's entry and choose **Download diagnostics**. It has the connection state, the last status and every version the robot reports (firmware `SVER`, plus `BVER` and `VVER`, whose meaning isn't known yet), with the serial number, device id and Bluetooth address removed. Attach it when you open an issue.
+**Diagnostics.** Go to **Settings → Devices & services → Ecovacs Winbot**, open the menu (⋮) on the robot's entry and choose **Download diagnostics**. It has the connection state, the last status and every version the robot reports (firmware `SVER`, voice pack `VVER`, and `BVER`, probably the Bluetooth module's firmware), with the serial number, device id and Bluetooth address removed. Attach it when you open an issue.
 
 **Debug logs.** Add this to `configuration.yaml`, restart, and include the log when you open an issue. New error codes and unknown messages from the robot are logged as warnings even without debug logging.
 
