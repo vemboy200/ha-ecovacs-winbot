@@ -465,7 +465,8 @@ async def test_disabled_by_default(
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
 @pytest.mark.parametrize(
-    ("trigger", "state"), [("button", "button"), ("workComplete", "work_complete"), ("new", STATE_UNKNOWN)]
+    ("trigger", "state"),
+    [("button", "button"), ("app", "app"), ("workComplete", "work_complete"), ("new", STATE_UNKNOWN)],
 )
 async def test_last_trigger(
     hass: HomeAssistant,
@@ -477,6 +478,35 @@ async def test_last_trigger(
     """The last trigger sensor shows known triggers, and unknown for new ones (those are logged instead)."""
     await _setup(hass, mock_config_entry, mock_robot, replace(READY, trigger=trigger))
     assert hass.states.get(LAST_TRIGGER).state == state
+
+
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
+async def test_last_trigger_home_assistant(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    mock_config_entry: MockConfigEntry,
+    mock_robot: MagicMock,
+    mock_robot_class: MagicMock,
+) -> None:
+    """An app trigger right after HA's own command shows as Home Assistant; others stay App or Home Assistant."""
+    await _setup(hass, mock_config_entry, mock_robot, READY)
+    on_status = mock_robot_class.call_args.kwargs["on_status"]
+    push = Frame(FrameKind.PUSH, "onCleanInfo", None, {}, crc_ok=True)
+
+    async def start(**_kwargs: object) -> None:
+        mock_robot.status = CLEANING
+        on_status(CLEANING, push)
+
+    mock_robot.start.side_effect = start
+    await hass.services.async_call(VACUUM_DOMAIN, SERVICE_START, {ATTR_ENTITY_ID: VACUUM}, blocking=True)
+    await hass.async_block_till_done()
+    assert hass.states.get(LAST_TRIGGER).state == "home_assistant"
+
+    # A change long after HA's last command can't be told apart.
+    freezer.tick(timedelta(seconds=30))
+    on_status(replace(READY, trigger="app"), push)
+    await hass.async_block_till_done()
+    assert hass.states.get(LAST_TRIGGER).state == "app"
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")

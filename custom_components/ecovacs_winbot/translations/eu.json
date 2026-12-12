@@ -124,7 +124,8 @@
         "state": {
           "button": "Robotaren botoia",
           "app": "Aplikazioa edo Home Assistant",
-          "work_complete": "Lana osatuta"
+          "work_complete": "Lana osatuta",
+          "home_assistant": "Home Assistant"
         }
       }
     },
