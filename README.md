@@ -424,7 +424,7 @@ Found by a user in [#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7)
 
 **The ECOVACS HOME app can't connect.** Home Assistant holds the connection while the robot is on. Turn off **Bluetooth connection**.
 
-**Diagnostics.** Go to **Settings → Devices & services → Ecovacs Winbot**, open the menu (⋮) on the robot's entry and choose **Download diagnostics**. It has the connection state, the last status and every version the robot reports (firmware `SVER`, voice pack `VVER`, and `BVER`, whose meaning isn't known yet), with the serial number, device id and Bluetooth address removed. Attach it when you open an issue.
+**Diagnostics.** Go to **Settings → Devices & services → Ecovacs Winbot**, open the menu (⋮) on the robot's entry and choose **Download diagnostics**. It has the connection state, the last status and every version the robot reports (firmware `SVER`, voice pack `VVER`, and `BVER`, probably the Bluetooth module's firmware), with the serial number, device id and Bluetooth address removed. Attach it when you open an issue.
 
 **Debug logs.** Add this to `configuration.yaml`, restart, and include the log when you open an issue. New error codes and unknown messages from the robot are logged as warnings even without debug logging.
 

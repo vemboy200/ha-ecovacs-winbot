@@ -99,7 +99,7 @@ The integration gives models with a level a Battery sensor, and models without o
 - `MID` is Ecovacs's product class id, also in the advertised name: a random code per product and region (`b7oysg` = W2 Pro Omni, `W2_STATION_HIGH_LEVEL_AMR`). Names for the Winbot ids are in `custom_components/ecovacs_winbot/winbot/products.py`, from Ecovacs's product catalog (`pim/product/getProductIotMap`) as saved by ecovacs-deebot.js.
 - `SVER` is the W2 Pro Omni's main firmware (`getOTAStatus.ver` matches it).
 - `VVER` is the voice pack version. On the W2 Pro Omni it was `10.0.8` with the English it came with, `100.6.8` after the app downloaded Spanish, and `100.2.8` after the app downloaded English again. The Mini 2 reports `100.4.8.2` with French. The middle number matches the language's position in `getVoice`'s `support` list counting from 0 (`en` 2, `fr` 4, `es` 6), which fits all three downloaded packs but is a *guess*.
-- `BVER` (`K13_V316.03.08` on both models) is unknown. It shares the `K13_V316` prefix with the BLE module's software revision but not the number.
+- `BVER` (`K13_V316.03.08` on both models) is probably the Bluetooth module's firmware (*guess*): the letter would fit the pattern of `SVER` and `VVER`, and it shares the `K13_V316` prefix with the BLE module's software revision (`K13_V316.02.01`), though not the number.
 - `SN`, `MAC` and `DID` identify the robot. The integration keeps them out of its logs.
 
 ### Errors
