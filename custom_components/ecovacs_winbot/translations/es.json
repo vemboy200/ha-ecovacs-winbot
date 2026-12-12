@@ -1,0 +1,186 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Elige el Winbot que quieres configurar. Enciéndelo primero para que Home Assistant pueda detectarlo.",
+        "data": {
+          "address": "Robot"
+        },
+        "data_description": {
+          "address": "Winbots que Home Assistant puede detectar actualmente a través de un adaptador o proxy Bluetooth."
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "¿Configurar {name}?"
+      }
+    },
+    "abort": {
+      "already_configured": "Este Winbot ya está configurado.",
+      "no_devices_found": "No se ha encontrado ningún Winbot. Enciéndelo, cierra la app ECOVACS HOME y asegúrate de que esté al alcance de un adaptador o proxy Bluetooth.",
+      "not_supported": "Este dispositivo no es un Winbot compatible."
+    },
+    "error": {
+      "cannot_connect": "No se ha podido conectar con el Winbot. Asegúrate de que esté encendido, cierra la app ECOVACS HOME (el robot solo acepta una conexión) y vuelve a intentarlo.",
+      "unknown": "Error inesperado"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "attached": {
+        "name": "Adherido al cristal"
+      },
+      "out_of_water": {
+        "name": "Sin agua"
+      }
+    },
+    "button": {
+      "spray": {
+        "name": "Pulverizar"
+      },
+      "wheels_backward": {
+        "name": "Girar las ruedas hacia atrás"
+      },
+      "wheels_forward": {
+        "name": "Girar las ruedas hacia delante"
+      }
+    },
+    "event": {
+      "cleaning": {
+        "name": "Limpieza",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "started": "Iniciada",
+              "finished": "Limpieza terminada",
+              "returned": "Regreso terminado",
+              "interrupted": "Interrumpida",
+              "error": "Error",
+              "out_of_water": "Sin agua"
+            }
+          },
+          "source": {
+            "name": "Iniciada desde",
+            "state": {
+              "button": "Botón del robot",
+              "app": "App o Home Assistant"
+            }
+          }
+        }
+      },
+      "bumper": {
+        "name": "Parachoques",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "bumped": "Choque detectado"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "volume": {
+        "name": "Volumen de la voz"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Estado",
+        "state": {
+          "off": "Apagado",
+          "idle": "Inactivo",
+          "cleaning": "Limpiando",
+          "paused": "En pausa",
+          "returning": "Regresando",
+          "remote_control": "Control remoto"
+        }
+      },
+      "clean_mode": {
+        "name": "Modo de limpieza",
+        "state": {
+          "depth": "Profunda",
+          "auto": "Automática",
+          "border": "Bordes",
+          "spot": "Puntual",
+          "return": "Regreso",
+          "control": "Control remoto"
+        }
+      },
+      "error": {
+        "name": "Código de error"
+      },
+      "charge_count": {
+        "name": "Número de cargas"
+      },
+      "no_water_count": {
+        "name": "Veces sin agua"
+      },
+      "fall_count": {
+        "name": "Número de caídas"
+      },
+      "last_trigger": {
+        "name": "Último desencadenante",
+        "state": {
+          "button": "Botón del robot",
+          "app": "App o Home Assistant",
+          "work_complete": "Trabajo completado"
+        }
+      }
+    },
+    "switch": {
+      "auto_spray": {
+        "name": "Pulverización automática"
+      },
+      "connection": {
+        "name": "Conexión Bluetooth"
+      }
+    },
+    "vacuum": {
+      "vacuum": {
+        "state_attributes": {
+          "fan_speed": {
+            "state": {
+              "deep": "Profunda",
+              "edge": "Bordes",
+              "spot": "Puntual",
+              "5_minutes": "5 minutos",
+              "10_minutes": "10 minutos"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "command_failed": {
+      "message": "El Winbot no ha aceptado el comando: {error}"
+    },
+    "unknown_mode": {
+      "message": "Modo de limpieza desconocido: \"{mode}\". Elige uno de estos: {modes}."
+    },
+    "not_on_glass": {
+      "message": "El Winbot no está adherido al cristal."
+    }
+  },
+  "services": {
+    "drive": {
+      "name": "Desplazar",
+      "description": "Desplaza el Winbot por la ventana en cualquier dirección, como el joystick de la app. Se detiene solo, aproximadamente un segundo después de que termine el desplazamiento.",
+      "fields": {
+        "angle": {
+          "name": "Dirección",
+          "description": "Dirección en la ventana, en grados: 0 o 360 arriba, 90 derecha, 180 abajo, 270 izquierda, o cualquier valor intermedio. El robot primero gira para orientarse hacia ella."
+        },
+        "speed": {
+          "name": "Velocidad",
+          "description": "De 1 (lenta) a 3 (rápida)."
+        },
+        "duration": {
+          "name": "Duración",
+          "description": "Cuánto tiempo debe seguir desplazándose, en segundos. 0 equivale a un pequeño empujón."
+        }
+      }
+    }
+  }
+}
