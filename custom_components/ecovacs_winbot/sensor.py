@@ -203,5 +203,5 @@ class WinbotSignalSensor(WinbotEntity, SensorEntity):
 
     @property
     def native_value(self) -> int | None:
-        """Return the RSSI in dBm, or unknown if the robot hasn't been heard lately (it's quiet while connected)."""
+        """Return the RSSI in dBm, or unknown if the robot hasn't been heard lately (it's quiet during a clean)."""
         return self.coordinator.current_rssi

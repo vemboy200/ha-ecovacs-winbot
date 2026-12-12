@@ -565,7 +565,7 @@ async def test_signal_strength_goes_stale(
 ) -> None:
     """Signal strength shows unknown once its advertisement is too old.
 
-    The robot stops advertising while connected, so the last reading can stay up
+    The robot stops advertising during a clean, so the last reading can stay up
     the whole clean, heard by an adapter or proxy far from where the robot is now.
     """
     await _setup(hass, mock_config_entry, mock_robot, CLEANING)

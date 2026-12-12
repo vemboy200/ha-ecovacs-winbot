@@ -154,7 +154,7 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
     def current_rssi(self) -> int | None:
         """The signal, or None if the robot hasn't been heard lately.
 
-        The robot stops advertising while HA is connected, so the last reading can be
+        The robot stops advertising during a clean, so the last reading can be
         from long ago, heard by an adapter or proxy far from where the robot is now.
         """
         if self._rssi_time is None or bluetooth.MONOTONIC_TIME() - self._rssi_time > RSSI_MAX_AGE_SECONDS:

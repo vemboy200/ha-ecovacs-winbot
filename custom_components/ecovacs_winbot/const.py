@@ -16,7 +16,7 @@ ACTIVE_POLL_INTERVAL = timedelta(seconds=60)
 # Seconds without an advertisement before HA considers the robot off.
 FALLBACK_AVAILABILITY_SECONDS = 120
 # Signal strength shows unknown once its advertisement is older than this. The robot stops
-# advertising while connected, so the last reading would otherwise stay up the whole clean.
+# advertising during a clean, so the last reading would otherwise stay up the whole clean.
 RSSI_MAX_AGE_SECONDS = FALLBACK_AVAILABILITY_SECONDS
 
 # What the robot reports as the cause of a state change (`trigger`). New ones are logged for reporting.
