@@ -98,7 +98,7 @@ The integration gives models with a level a Battery sensor, and models without o
 
 - `MID` is Ecovacs's product class id, also in the advertised name: a random code per product and region (`b7oysg` = W2 Pro Omni, `W2_STATION_HIGH_LEVEL_AMR`). Names for the Winbot ids are in `custom_components/ecovacs_winbot/winbot/products.py`, from Ecovacs's product catalog (`pim/product/getProductIotMap`) as saved by ecovacs-deebot.js.
 - `SVER` is the W2 Pro Omni's main firmware (`getOTAStatus.ver` matches it).
-- `VVER` is the voice pack version: on the W2 Pro Omni it went from `10.0.8` (English) to `100.6.8` when the app downloaded Mexican Spanish. The Mini 2 reports `100.4.8.2` with French.
+- `VVER` is the voice pack version. On the W2 Pro Omni it was `10.0.8` with the English it came with, `100.6.8` after the app downloaded Mexican Spanish, and `100.2.8` after the app downloaded English again. The Mini 2 reports `100.4.8.2` with French. The middle number matches the language's position in `getVoice`'s `support` list counting from 0 (`en` 2, `fr` 4, `es` 6), which fits all three downloaded packs but is a *guess*.
 - `BVER` (`K13_V316.03.08` on both models) is unknown. It shares the `K13_V316` prefix with the BLE module's software revision but not the number.
 - `SN`, `MAC` and `DID` identify the robot. The integration keeps them out of its logs.
 
@@ -277,7 +277,7 @@ Tested on the W2 Pro Omni (2026-12-12):
 
 - The robot holds **one voice pack at a time**. The ECOVACS HOME app downloads a new language from Ecovacs's servers and sends it to the robot (presumably over Bluetooth, since the robot has no other link to the phone), which is slow and replaces the old pack. `VVER` changes with it.
 - `setVoice {"using": "de"}` on the English pack was accepted, and `getVoice` read `de` afterwards, but the robot went silent: no prompts, no error. The same happened with `es`. Setting `en` again brought the voice back, with the welcome prompt.
-- After the app installed Mexican Spanish, `using` read `es` (no separate code for the variant), and `setVoice {"using": "en"}` made the robot silent until it was set back to `es`.
+- After the app installed Mexican Spanish, `using` read `es` (no separate code for the variant), and `setVoice {"using": "en"}` made the robot silent until it was set back to `es`. Downloading English again in the app brought English back, as `VVER` `100.2.8` rather than the original `10.0.8`.
 
 So `setVoice` with `using` can only mute the robot, and the integration doesn't offer a language select.
 
