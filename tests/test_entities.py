@@ -557,6 +557,51 @@ async def test_signal_strength(
         assert hass.states.get(SIGNAL).state == str(shown)
 
 
+async def test_signal_strength_goes_stale(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_robot: MagicMock,
+) -> None:
+    """Signal strength shows unknown once its advertisement is too old.
+
+    The robot stops advertising during a clean, so the last reading can stay up
+    the whole clean, heard by an adapter or proxy far from where the robot is now.
+    """
+    await _setup(hass, mock_config_entry, mock_robot, CLEANING)
+    coordinator = mock_config_entry.runtime_data
+    heard = 1000.0
+    info = make_service_info(ADDRESS, NAME, rssi=-91, heard=heard)
+
+    def refresh(now: float) -> None:
+        with (
+            patch(
+                "custom_components.ecovacs_winbot.coordinator.bluetooth.async_last_service_info",
+                return_value=info,
+            ),
+            # Bluetooth's own clock, which frozen time doesn't cover on every system.
+            patch("custom_components.ecovacs_winbot.coordinator.bluetooth.MONOTONIC_TIME", return_value=now),
+        ):
+            coordinator._refresh_rssi()
+
+    refresh(heard + 60)
+    await hass.async_block_till_done()
+    assert hass.states.get(SIGNAL).state == "-91"
+
+    # No newer advertisement: still shown at 120 s, unknown after that.
+    refresh(heard + 120)
+    await hass.async_block_till_done()
+    assert hass.states.get(SIGNAL).state == "-91"
+    refresh(heard + 121)
+    await hass.async_block_till_done()
+    assert hass.states.get(SIGNAL).state == STATE_UNKNOWN
+
+    # Advertising again (after the clean): a reading shows up again.
+    info = make_service_info(ADDRESS, NAME, rssi=-52, heard=heard + 300)
+    refresh(heard + 301)
+    await hass.async_block_till_done()
+    assert hass.states.get(SIGNAL).state == "-52"
+
+
 async def test_statistics(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,

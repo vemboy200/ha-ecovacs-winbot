@@ -40,6 +40,7 @@ from .const import (
     FALLBACK_AVAILABILITY_SECONDS,
     IDLE_CHECK_INTERVAL,
     IDLE_RELEASE_AFTER,
+    RSSI_MAX_AGE_SECONDS,
     TRIGGERS,
 )
 from .winbot import (
@@ -105,6 +106,8 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
         # connect and after those, not on every status check.
         self._stats_due = True
         self.rssi: int | None = None
+        # When the advertisement behind self.rssi was heard (Bluetooth's monotonic clock).
+        self._rssi_time: float | None = None
         self.model_id = self._initial_model_id()
         self._device_info_written: tuple[str | None, ...] = (None, None, None)
         self._rssi_written: tuple[int | None, float] = (None, 0.0)
@@ -147,18 +150,33 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
         if self.awake:
             self._schedule_check()
 
+    @property
+    def current_rssi(self) -> int | None:
+        """The signal, or None if the robot hasn't been heard lately.
+
+        The robot stops advertising during a clean, so the last reading can be
+        from long ago, heard by an adapter or proxy far from where the robot is now.
+        """
+        if self._rssi_time is None or bluetooth.MONOTONIC_TIME() - self._rssi_time > RSSI_MAX_AGE_SECONDS:
+            return None
+        return self.rssi
+
     @callback
     def _refresh_rssi(self) -> None:
-        """Show the signal of the latest advertisement.
+        """Show the signal of the latest advertisement, or none once it's too old.
 
         Needed on a timer: HA doesn't call _async_on_advertisement when only the signal changed.
         """
         if not self.awake:
             return
         info = bluetooth.async_last_service_info(self.hass, self.address, connectable=True)
-        if info and info.rssi != NO_RSSI_VALUE and info.rssi != self.rssi:
-            self.rssi = info.rssi
-            self._rssi_written = (self.rssi, time.monotonic())
+        if info:
+            # An advertisement without a reading (-127) still shows the robot is advertising.
+            self._rssi_time = info.time
+            if info.rssi != NO_RSSI_VALUE:
+                self.rssi = info.rssi
+        if self.current_rssi != self._rssi_written[0]:
+            self._rssi_written = (self.current_rssi, time.monotonic())
             self.async_update_listeners()
 
     @callback
@@ -231,6 +249,7 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
     ) -> None:
         if self.client:
             self.client.set_ble_device(service_info.device)
+        self._rssi_time = service_info.time
         if service_info.rssi != NO_RSSI_VALUE:
             # -127 means HA has no reading, not a real signal; keep the last real one.
             self.rssi = service_info.rssi
@@ -243,7 +262,7 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
                 _LOGGER.debug("%s: robot is on", self.address)
             self._mark_active()
             self._stats_due = True
-            self._rssi_written = (self.rssi, time.monotonic())
+            self._rssi_written = (self.current_rssi, time.monotonic())
             self.async_update_listeners()
             self._schedule_check()
             return
@@ -257,11 +276,10 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
         """
         last_rssi, last_time = self._rssi_written
         now = time.monotonic()
-        if self.rssi is None or (
-            last_rssi is not None and abs(self.rssi - last_rssi) < 3 and now - last_time < 60
-        ):
+        rssi = self.current_rssi
+        if rssi is None or (last_rssi is not None and abs(rssi - last_rssi) < 3 and now - last_time < 60):
             return
-        self._rssi_written = (self.rssi, now)
+        self._rssi_written = (rssi, now)
         self.async_update_listeners()
 
     @callback
