@@ -1,4 +1,4 @@
-"""Event entities for Ecovacs Winbot: cleaning (started / done / interrupted / error / out of water) and bumper."""
+"""Event entities for Ecovacs Winbot: cleaning (started / done / interrupted / error / out of water / pad dirty) and bumper."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from .const import (
     EVENT_FINISHED,
     EVENT_INTERRUPTED,
     EVENT_OUT_OF_WATER,
+    EVENT_PAD_DIRTY,
     EVENT_RETURNED,
     EVENT_STARTED,
 )
@@ -48,7 +49,7 @@ class WinbotEvent(WinbotEntity, EventEntity):
 
 
 class WinbotCleaningEvent(WinbotEvent):
-    """Fires when a clean starts, finishes on its own, a return finishes, a clean is interrupted (robot went off mid-clean), the robot reports an error (it stops when that happens), or it runs out of water."""
+    """Fires when a clean starts, finishes on its own, a return finishes, a clean is interrupted (robot went off mid-clean), the robot reports an error (it stops when that happens), it runs out of water, or it stops because its wiping pad is dirty."""
 
     available_when_off = True
 
@@ -66,6 +67,7 @@ class WinbotCleaningEvent(WinbotEvent):
                     EVENT_INTERRUPTED,
                     EVENT_ERROR,
                     EVENT_OUT_OF_WATER,
+                    EVENT_PAD_DIRTY,
                 ],
             ),
         )

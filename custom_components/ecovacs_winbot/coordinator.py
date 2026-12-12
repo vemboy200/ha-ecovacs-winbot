@@ -35,6 +35,7 @@ from .const import (
     EVENT_FINISHED,
     EVENT_INTERRUPTED,
     EVENT_OUT_OF_WATER,
+    EVENT_PAD_DIRTY,
     EVENT_RETURNED,
     EVENT_STARTED,
     FALLBACK_AVAILABILITY_SECONDS,
@@ -375,6 +376,8 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
             # A return also ends with workComplete. Its idle push already shows
             # the previous cleaning mode, so tell them apart by the old one.
             self._fire(EVENT_RETURNED if old.router == CleanMode.RETURN else EVENT_FINISHED)
+        if status.pad_dirty and not old.pad_dirty and old.state is not None:
+            self._fire(EVENT_PAD_DIRTY)
         self.async_set_updated_data(status)
         self._update_device_info(status)
         if status.is_active:

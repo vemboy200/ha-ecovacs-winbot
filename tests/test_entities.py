@@ -449,6 +449,21 @@ async def test_out_of_water_event(
     assert hass.states.get(EVENT).state == event.state  # not again while still out of water
 
 
+async def test_pad_dirty_event(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_robot: MagicMock,
+    mock_robot_class: MagicMock,
+) -> None:
+    """A stop because the wiping pad is dirty (bpc) fires its own event, not Done cleaning."""
+    await _setup(hass, mock_config_entry, mock_robot, CLEANING)
+    on_status = mock_robot_class.call_args.kwargs["on_status"]
+
+    on_status(replace(READY, trigger="bpc"), Frame(FrameKind.PUSH, "onCleanInfo", None, {}, crc_ok=True))
+    await hass.async_block_till_done()
+    assert hass.states.get(EVENT).attributes["event_type"] == "pad_dirty"
+
+
 @pytest.mark.parametrize("entity_id", [BUMPER, LAST_TRIGGER])
 async def test_disabled_by_default(
     hass: HomeAssistant,
@@ -465,7 +480,8 @@ async def test_disabled_by_default(
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
 @pytest.mark.parametrize(
-    ("trigger", "state"), [("button", "button"), ("workComplete", "work_complete"), ("new", STATE_UNKNOWN)]
+    ("trigger", "state"),
+    [("button", "button"), ("workComplete", "work_complete"), ("bpc", "bpc"), ("new", STATE_UNKNOWN)],
 )
 async def test_last_trigger(
     hass: HomeAssistant,

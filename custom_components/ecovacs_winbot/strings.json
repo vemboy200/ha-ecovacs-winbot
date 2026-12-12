@@ -56,7 +56,8 @@
               "returned": "Done returning",
               "interrupted": "Interrupted",
               "error": "Error",
-              "out_of_water": "Out of water"
+              "out_of_water": "Out of water",
+              "pad_dirty": "Wiping pad dirty"
             }
           },
           "source": {
@@ -124,7 +125,8 @@
         "state": {
           "button": "Robot button",
           "app": "App or Home Assistant",
-          "work_complete": "Work complete"
+          "work_complete": "Work complete",
+          "bpc": "Wiping pad dirty"
         }
       }
     },
