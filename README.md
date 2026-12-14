@@ -391,6 +391,24 @@ script:
           entity_id: vacuum.winbot_0bc4
 ```
 
+Most vacuum cards don't show fan speeds. To pick the cleaning mode from a dashboard or the device page, a [template select](https://www.home-assistant.io/integrations/template/#select) can mirror the vacuum's fan speed:
+
+```yaml
+template:
+  - select:
+      - name: "Winbot cleaning mode"
+        unique_id: winbot_cleaning_mode
+        availability: "{{ has_value('vacuum.winbot_0bc4') }}"
+        state: "{{ state_attr('vacuum.winbot_0bc4', 'fan_speed') }}"
+        options: "{{ state_attr('vacuum.winbot_0bc4', 'fan_speed_list') or [] }}"
+        select_option:
+          - action: vacuum.set_fan_speed
+            target:
+              entity_id: vacuum.winbot_0bc4
+            data:
+              fan_speed: "{{ option }}"
+```
+
 ## Known limitations
 
 ### All models
