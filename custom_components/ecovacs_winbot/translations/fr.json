@@ -84,6 +84,18 @@
         "name": "Volume de la voix"
       }
     },
+    "select": {
+      "mode": {
+        "name": "Mode de lavage",
+        "state": {
+          "deep": "Profond",
+          "edge": "Bords",
+          "spot": "Zone",
+          "5_minutes": "5 minutes",
+          "10_minutes": "10 minutes"
+        }
+      }
+    },
     "sensor": {
       "status": {
         "name": "État",

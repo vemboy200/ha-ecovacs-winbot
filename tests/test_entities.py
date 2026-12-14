@@ -35,6 +35,11 @@ from homeassistant.components.number import (
     DOMAIN as NUMBER_DOMAIN,
     SERVICE_SET_VALUE,
 )
+from homeassistant.components.select import (
+    ATTR_OPTION,
+    DOMAIN as SELECT_DOMAIN,
+    SERVICE_SELECT_OPTION,
+)
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN
 from homeassistant.components.vacuum import (
     ATTR_FAN_SPEED,
@@ -77,6 +82,7 @@ EVENT = "event.winbot_0bc4_cleaning"
 CHARGE_COUNT = "sensor.winbot_0bc4_charge_count"
 BUMPER = "event.winbot_0bc4_bumper"
 LAST_TRIGGER = "sensor.winbot_0bc4_last_trigger"
+MODE = "select.winbot_0bc4_cleaning_mode"
 
 READY = replace(IDLE, battery_level=4, charging=False, attached=True, auto_spray=True, volume=35)
 CLEANING = replace(READY, state="clean", trigger="app", router="depth", motion_state="working")
@@ -183,6 +189,48 @@ async def test_vacuum_while_cleaning(
         blocking=True,
     )
     mock_robot.start.assert_awaited_once_with(mode=CleanMode.BORDER, border=False, duration=0)
+
+
+async def test_mode_select(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_robot: MagicMock,
+) -> None:
+    """The mode select and the vacuum's fan speed are the same choice."""
+    await _setup(hass, mock_config_entry, mock_robot, READY)
+    assert hass.states.get(MODE).state == "deep"
+
+    await hass.services.async_call(
+        SELECT_DOMAIN, SERVICE_SELECT_OPTION, {ATTR_ENTITY_ID: MODE, ATTR_OPTION: "edge"}, blocking=True
+    )
+    mock_robot.start.assert_not_awaited()
+    assert hass.states.get(VACUUM).attributes[ATTR_FAN_SPEED] == "edge"
+
+    await hass.services.async_call(
+        VACUUM_DOMAIN,
+        SERVICE_SET_FAN_SPEED,
+        {ATTR_ENTITY_ID: VACUUM, ATTR_FAN_SPEED: "5_minutes"},
+        blocking=True,
+    )
+    assert hass.states.get(MODE).state == "5_minutes"
+
+    await hass.services.async_call(VACUUM_DOMAIN, SERVICE_START, {ATTR_ENTITY_ID: VACUUM}, blocking=True)
+    mock_robot.start.assert_awaited_once_with(mode=CleanMode.DEPTH, border=True, duration=5)
+
+
+async def test_mode_select_while_cleaning(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_robot: MagicMock,
+) -> None:
+    """While cleaning, the select shows the reported mode, and picking another switches right away."""
+    await _setup(hass, mock_config_entry, mock_robot, CLEANING)
+    assert hass.states.get(MODE).state == "deep"
+
+    await hass.services.async_call(
+        SELECT_DOMAIN, SERVICE_SELECT_OPTION, {ATTR_ENTITY_ID: MODE, ATTR_OPTION: "spot"}, blocking=True
+    )
+    mock_robot.start.assert_awaited_once_with(mode=CleanMode.SPOT, border=False, duration=0)
 
 
 async def test_vacuum_resumes_when_paused(

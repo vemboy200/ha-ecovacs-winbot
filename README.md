@@ -95,6 +95,7 @@ There are no options to configure afterwards.
 | Entity | Type | Description |
 |---|---|---|
 | Winbot (vacuum) | Vacuum | Start (resumes if paused), pause, stop, return, spot clean. **Fan speed** is the cleaning mode: Deep (`deep`), Edge (`edge`), Spot (`spot`), 5 minutes (`5_minutes`), 10 minutes (`10_minutes`). The names are translated; automations use the values in brackets (the old names like `10 minutes` from v0.2.2 and earlier still work in `vacuum.set_fan_speed`, but templates that read `fan_speed` see the new values). Picking a mode sets what Start uses, or switches immediately mid-clean. Like the app, the commands only work while the robot is attached to the glass (otherwise they give an error); picking a mode works any time |
+| Cleaning mode | Select | The same choice as the vacuum's fan speed, for the device page and dashboards (most vacuum cards don't show fan speeds). Picking a mode sets what Start uses, or switches immediately mid-clean |
 | Status | Sensor | Off, Idle, Cleaning, Paused, Returning, Remote control. "Off" means the robot isn't advertising (switched off or out of range) |
 | Battery | Sensor | Battery level. The robot reports 5 steps, so this moves in 20% steps. Not on the Mini 2, which doesn't report a level |
 | Battery low | Binary sensor | Only on the Mini 2, instead of Battery: on when the robot reports its backup battery low (it did right after being unplugged) |

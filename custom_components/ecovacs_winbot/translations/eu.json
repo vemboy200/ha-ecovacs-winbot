@@ -84,6 +84,17 @@
         "name": "Ahotsaren bolumena"
       }
     },
+    "select": {
+      "mode": {
+        "state": {
+          "deep": "Sakona",
+          "edge": "Ertzak",
+          "spot": "Puntuala",
+          "5_minutes": "5 minutu",
+          "10_minutes": "10 minutu"
+        }
+      }
+    },
     "sensor": {
       "status": {
         "name": "Egoera",

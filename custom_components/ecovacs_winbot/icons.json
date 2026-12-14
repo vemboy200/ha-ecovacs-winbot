@@ -46,6 +46,11 @@
         "default": "mdi:volume-high"
       }
     },
+    "select": {
+      "mode": {
+        "default": "mdi:tune-variant"
+      }
+    },
     "sensor": {
       "status": {
         "default": "mdi:robot-vacuum",

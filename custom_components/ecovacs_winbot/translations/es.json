@@ -84,6 +84,17 @@
         "name": "Volumen de la voz"
       }
     },
+    "select": {
+      "mode": {
+        "state": {
+          "deep": "Profunda",
+          "edge": "Bordes",
+          "spot": "Puntual",
+          "5_minutes": "5 minutos",
+          "10_minutes": "10 minutos"
+        }
+      }
+    },
     "sensor": {
       "status": {
         "name": "Estado",

@@ -87,6 +87,8 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
         super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=None)
         self.address = address
         self.awake = bluetooth.async_address_present(hass, address, connectable=True)
+        # The cleaning mode Start uses, shared by the vacuum's fan speed and the mode select.
+        self.selected_mode = "deep"
         self.paused = (
             False  # True = Bluetooth connection switched off: HA lets go so another device can connect
         )
