@@ -110,7 +110,7 @@ There are no options to configure afterwards.
 | Automatic spraying | Switch | Let the robot spray on its own while cleaning |
 | Voice volume | Number | Volume of the robot's voice prompts, 0-63 (the app was seen sending 7, 14 and 21). The robot beeps at the new volume when it changes |
 | Bluetooth connection | Switch | Whether Home Assistant uses the robot's Bluetooth connection. Turn it off to make Home Assistant disconnect and stay off, so the ECOVACS HOME app or another device can connect (see below) |
-| Last trigger | Sensor (diagnostic, disabled by default) | What the robot says caused its last state change: Robot button, App or Home Assistant (the robot doesn't tell them apart), or Work complete. The same value is also the Status sensor's `last_trigger` attribute |
+| Last trigger | Sensor (diagnostic, disabled by default) | What the robot says caused its last state change: Robot button, Home Assistant, App or Home Assistant, or Work complete. The robot reports the app and Home Assistant alike, so this shows Home Assistant only when the change came within 5 seconds of a command Home Assistant sent over the same connection, and App or Home Assistant otherwise (for example when Home Assistant reconnects and finds a change made while it wasn't connected). The Status sensor's `last_trigger` attribute keeps the robot's raw value |
 | Error code | Sensor (diagnostic) | Raw error codes; `0` means no error |
 | Charge count, Out of water count, Fall count | Sensor (diagnostic) | Lifetime counters the robot keeps: how many times it was charged, ran out of water, and fell (the robot's `fall_count`, which has stayed at 0 so far). The robot reports more statistics (windows and area cleaned, button presses, battery temperature), but their layout isn't decoded yet; they're included in diagnostics |
 | Signal strength | Sensor (diagnostic) | Bluetooth signal of the robot's advertisements, as heard by the best adapter or proxy. Unknown when the robot hasn't advertised for 2 minutes, as during a clean, when it stops advertising |
@@ -404,6 +404,7 @@ These apply to every model tested so far (see [Supported devices](#supported-dev
 - **Battery is 5 steps**, not a real percentage, on models that report a level.
 - **Remote control drives for a set time.** There's no hold-to-drive control in Home Assistant's dashboard, and each drive is limited to 10 seconds. A new drive waits for the one before it to finish, and so do other commands sent meanwhile.
 - **Driving during a clean ends the clean** (tested on the W2 Pro Omni). The robot goes to remote control, then idle when the drive finishes, and doesn't resume cleaning; start it again afterwards.
+- **The voice language can't be changed from Home Assistant.** The robot holds one voice language at a time, and a new one has to be downloaded from Ecovacs's servers through the ECOVACS HOME app, which replaces the old one (tested on the W2 Pro Omni).
 - **No authentication on the robot.** Anything within Bluetooth range can read its status and control it. Since the robot takes only one connection, anything that connects first also keeps Home Assistant and the app out until it lets go. Nothing an integration can change.
 
 ### Winbot Mini 2
@@ -423,7 +424,7 @@ Found by a user in [#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7)
 
 **The ECOVACS HOME app can't connect.** Home Assistant holds the connection while the robot is on. Turn off **Bluetooth connection**.
 
-**Diagnostics.** Go to **Settings → Devices & services → Ecovacs Winbot**, open the menu (⋮) on the robot's entry and choose **Download diagnostics**. It has the connection state, the last status and every version the robot reports (firmware `SVER`, plus `BVER` and `VVER`, whose meaning isn't known yet), with the serial number, device id and Bluetooth address removed. Attach it when you open an issue.
+**Diagnostics.** Go to **Settings → Devices & services → Ecovacs Winbot**, open the menu (⋮) on the robot's entry and choose **Download diagnostics**. It has the connection state, the last status and every version the robot reports (firmware `SVER`, voice pack `VVER`, and `BVER`, probably the Bluetooth module's firmware), with the serial number, device id and Bluetooth address removed. Attach it when you open an issue.
 
 **Debug logs.** Add this to `configuration.yaml`, restart, and include the log when you open an issue. New error codes and unknown messages from the robot are logged as warnings even without debug logging.
 
