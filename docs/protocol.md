@@ -75,7 +75,7 @@ Request data: `{"timestamp": <unix seconds>}`. One reply carries the whole statu
 | Key | Fields seen | Notes |
 |---|---|---|
 | `getBatteryInfo` | `value`, `isCharging`, `isEnergize`, `isLow` | See [Battery](#battery) |
-| `getAdsorption` | `adsorption` (string `"0"`/`"1"`) | `"1"` = suction on, attached to glass. On the Mini 2 it stays `"0"` until a clean starts |
+| `getAdsorption` | `adsorption` (string `"0"`/`"1"`) | `"1"` = suction on, attached to glass. On the Mini 2 it reads `"0"` before the first start, while you hold START and place it, and `"1"` while idle on the glass after a clean (#22) |
 | `getRobotInfo` | `SN`, `MAC`, `DID`, `MID`, `VVER`, `SVER`, `BVER` | See [Identity and firmware](#identity-and-firmware). The Mini 2 has no `SVER` |
 | `getCleanInfo` | `state`, `trigger`, `cleanState{router, motionState, direction, border, duration}` | See [Clean state](#clean-state). The Mini 2 also sends `posture` (2 seen) and no `border` or `duration` while idle |
 | `getError` | `code` (list) | `[0]` = no error. See [Errors](#errors) |
