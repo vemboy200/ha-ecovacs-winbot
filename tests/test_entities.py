@@ -77,6 +77,7 @@ EVENT = "event.winbot_0bc4_cleaning"
 CHARGE_COUNT = "sensor.winbot_0bc4_charge_count"
 BUMPER = "event.winbot_0bc4_bumper"
 LAST_TRIGGER = "sensor.winbot_0bc4_last_trigger"
+ATTACHED = "binary_sensor.winbot_0bc4_attached_to_glass"
 
 READY = replace(IDLE, battery_level=4, charging=False, attached=True, auto_spray=True, volume=35)
 CLEANING = replace(READY, state="clean", trigger="app", router="depth", motion_state="working")
@@ -825,6 +826,44 @@ async def test_needs_glass_unknown(
     await hass.services.async_call(VACUUM_DOMAIN, SERVICE_START, {ATTR_ENTITY_ID: VACUUM}, blocking=True)
     mock_robot.start.assert_awaited_once()
     assert hass.states.get(SPRAY).state != STATE_UNAVAILABLE
+
+
+async def test_needs_glass_asks_again(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_robot: MagicMock,
+) -> None:
+    """A stale "not attached" is checked with the robot before a command is refused."""
+    await _setup(hass, mock_config_entry, mock_robot, replace(READY, attached=False))
+    # Put on the glass, but the suction push was missed.
+    mock_robot.get_info.return_value = READY
+    mock_robot.status = READY
+
+    await hass.services.async_call(VACUUM_DOMAIN, SERVICE_START, {ATTR_ENTITY_ID: VACUUM}, blocking=True)
+    mock_robot.start.assert_awaited_once()
+    assert hass.states.get(ATTACHED).state == STATE_ON
+
+
+async def test_attached_unknown_when_robot_stops_answering(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_robot: MagicMock,
+    mock_robot_class: MagicMock,
+) -> None:
+    """Attached becomes unknown on a dropped link or a failed check, instead of keeping an old value."""
+    await _setup(hass, mock_config_entry, mock_robot, replace(READY, attached=False))
+    assert hass.states.get(ATTACHED).state == STATE_OFF
+    mock_robot.get_info.side_effect = WinbotError("no answer to getInfo")
+
+    mock_robot_class.call_args.kwargs["on_disconnect"]()
+    await hass.async_block_till_done()
+
+    assert hass.states.get(ATTACHED).state == STATE_UNKNOWN
+    # Unknown isn't refused, so a start goes through to the robot.
+    mock_robot.get_info.side_effect = None
+    mock_robot.get_info.return_value = replace(READY, attached=None)
+    await hass.services.async_call(VACUUM_DOMAIN, SERVICE_START, {ATTR_ENTITY_ID: VACUUM}, blocking=True)
+    mock_robot.start.assert_awaited_once()
 
 
 async def test_mode_off_the_glass(

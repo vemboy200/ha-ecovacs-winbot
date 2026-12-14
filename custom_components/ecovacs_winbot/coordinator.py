@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
+import dataclasses
 import logging
 import time
 from typing import TypedDict
@@ -317,7 +318,22 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
             # The unavailable callback was skipped while connected, so check here.
             self._mark_off()
             return
+        self._forget_attached()
         self._schedule_check()  # get back in
+        self.async_update_listeners()
+
+    @callback
+    def _forget_attached(self) -> None:
+        """Make "attached to the glass" unknown while the robot isn't answering.
+
+        Suction changes are only pushed. If one is missed while the link is down, a stale
+        "not attached" would keep refusing commands after the robot was put on the glass.
+        """
+        if self.data.attached is None:
+            return
+        self.data = dataclasses.replace(self.data, attached=None)
+        if self.client is not None:
+            self.client.status = dataclasses.replace(self.client.status, attached=None)
         self.async_update_listeners()
 
     @callback
@@ -421,11 +437,13 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
                 _LOGGER.debug("%s: status check failed: %s", self.address, err)
                 # The link can stay open after the robot stops answering (seen on a
                 # Mini 2 unplugged on the glass, #7). Close it so the next check reconnects.
+                self._forget_attached()
                 if self.client is not None and self.client.is_connected:
                     await self.client.disconnect()
                 return
             except WinbotError as err:
                 _LOGGER.debug("%s: status check failed: %s", self.address, err)
+                self._forget_attached()
                 return
             if fresh:
                 self._forget_trigger_source()
@@ -514,6 +532,14 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
                 status = await client.get_info()
                 self._forget_trigger_source()
                 self._handle_new_status(status)
+            elif needs_glass and self.data.attached is False:
+                # Suction changes are only pushed, so a missed one leaves this stale:
+                # ask again before refusing (#7).
+                try:
+                    self._handle_new_status(await client.get_info())
+                except WinbotError as err:
+                    _LOGGER.debug("%s: refreshing before %s failed: %s", self.address, method, err)
+                    self._forget_attached()
             if needs_glass and self.data.attached is False:
                 raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_on_glass")
             self._command_time = time.monotonic()
