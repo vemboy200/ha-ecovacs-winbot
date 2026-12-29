@@ -5,7 +5,7 @@
 A Home Assistant custom integration for the Ecovacs Winbot window cleaning robot. It talks to the robot locally over Bluetooth, either from the Home Assistant machine's own Bluetooth adapter or through an [ESPHome Bluetooth proxy](https://esphome.io/components/bluetooth_proxy.html). No Ecovacs account, cloud or app is needed.
 
 > [!NOTE]
-> Platinum on the [quality scale](https://www.home-assistant.io/docs/quality_scale/) (self-assessed: every rule is done or exempt, see [quality_scale.yaml](custom_components/ecovacs_winbot/quality_scale.yaml)). Status, push events, the cleaning events and the controls (start, pause, stop, return, every cleaning mode, volume, remote-control driving) have been tested from Home Assistant on real hardware. Only the W2 Pro Omni has been tested by me; a user reported the Mini 2 working too. See [Supported devices](#supported-devices).
+> Platinum on the [quality scale](https://www.home-assistant.io/docs/quality_scale/) (self-assessed: every rule is done or exempt, see [quality_scale.yaml](custom_components/ecovacs_winbot/quality_scale.yaml)). Status, push events, the cleaning events and the controls (start, pause, stop, return, every cleaning mode, volume, remote-control driving) have been tested from Home Assistant on real hardware. Only the W2 Pro Omni has been tested by me; users reported the Mini 2 and W2s Omni working too. See [Supported devices](#supported-devices).
 
 ## Why
 
@@ -28,7 +28,7 @@ The ECOVACS HOME app only talks to the Winbot over Bluetooth, and iOS suspends t
 **Bluetooth, Wi-Fi not confirmed either way**
 
 - Winbot W2 Pro Omni 7-11: untested
-- Winbot W2s Omni: untested
+- Winbot W2s Omni (firmware 4.8.0): works, reported by a user ([#38](https://github.com/vemboy200/ha-ecovacs-winbot/issues/38)). Status, battery, error code, cleaning mode and settings match the app. It wasn't discovered on v0.4.0
 - Winbot W2s: untested
 - Winbot W2 Pro: untested
 - Winbot W2 Omni: untested
