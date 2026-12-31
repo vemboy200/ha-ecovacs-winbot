@@ -16,6 +16,9 @@ from typing import Any
 MAGIC_REQUEST = b"`FP"
 PROTOCOL_ID = b"12124"
 TERMINATOR = 0x0A
+# CRC bytes sent as another value: newline, backslash and backtick go out 10 higher.
+# Seen from the W1 Pro and in the app's requests (docs/protocol.md, "Checksum").
+CRC_SUBSTITUTES = {0x0A: 0x14, 0x5C: 0x66, 0x60: 0x6A}
 
 # getRobotInfo fields that identify this particular robot. Kept out of logs,
 # which users are asked to post in public issues.
@@ -81,7 +84,8 @@ def decode_frame(raw: bytes) -> Frame:
     start = raw.index(b"{")
     header = raw[3:start].split(b"\0")
     body = json.loads(raw[start:-1])
-    crc_ok = crc8(raw[3:-1]) == raw[-1]
+    crc = crc8(raw[3:-1])
+    crc_ok = raw[-1] in (crc, CRC_SUBSTITUTES.get(crc))
     command = header[0].decode()
     if len(header) >= 4:
         kind = FrameKind.REPLY if header[2][:1] == b"p" else FrameKind.REQUEST

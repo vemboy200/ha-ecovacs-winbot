@@ -21,7 +21,8 @@ RSSI_MAX_AGE_SECONDS = FALLBACK_AVAILABILITY_SECONDS
 
 # What the robot reports as the cause of a state change (`trigger`). New ones are logged for reporting.
 # bpc: the robot stopped mid-clean because its wiping pad is dirty (it says so out loud).
-TRIGGERS = ["button", "app", "workComplete", "bpc"]
+# The W1 Pro reports idle/alert after onError (see docs/protocol.md).
+TRIGGERS = ["button", "app", "workComplete", "bpc", "alert"]
 
 # A trigger of "app" arriving this soon after a command from Home Assistant is counted as Home
 # Assistant's. The robot pushes its new state about 0.2 s after a clean command, and goes idle about

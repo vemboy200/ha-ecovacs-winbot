@@ -22,8 +22,8 @@ The ECOVACS HOME app only talks to the Winbot over Bluetooth, and iOS suspends t
 
 - Winbot W2 Pro Omni (firmware 2.6.0): tested
 - Winbot Mini: untested (reviews say it doesn't join Wi-Fi)
-- Winbot Mini 2 (firmware 3.6.0): works, reported by a user ([#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7)). It doesn't report a battery level, so it gets Battery low and Plugged in instead of Battery
-- Winbot W1 Pro (OTA version 1.3.1): mostly works over Bluetooth, reported by a user ([#30](https://github.com/vemboy200/ha-ecovacs-winbot/issues/30)). It gets Plugged in instead of Charging. Listed here because [a review](https://en.techreviewer.de/ecovacs-winbot-w1-pro-test/) says the app connects over Bluetooth instead of Wi-Fi
+- Winbot Mini 2 (firmware 3.6.0): works, reported by a user ([#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7)). It doesn't report a battery level, so it gets Battery low and Plugged in instead of Battery. It also has two more cleaning modes, Quick and Thorough
+- Winbot W1 Pro (OTA version 1.3.1): mostly works, reported by a user ([#30](https://github.com/vemboy200/ha-ecovacs-winbot/issues/30)), and a second owner sent captures of its app ([#42](https://github.com/vemboy200/ha-ecovacs-winbot/pull/42)). It gets Plugged in instead of Charging, and the Drive action may not work (see [Known limitations](#winbot-w1-pro)). Listed here because [a review](https://en.techreviewer.de/ecovacs-winbot-w1-pro-test/) says the app connects over Bluetooth instead of Wi-Fi
 - Winbot W2s Omni (firmware 4.8.0): works, reported by a user ([#38](https://github.com/vemboy200/ha-ecovacs-winbot/issues/38)). Status, battery, error code, cleaning mode and settings match the app. It wasn't discovered on v0.4.0. Likely Bluetooth only, not confirmed
 
 **Bluetooth, Wi-Fi not confirmed either way**
@@ -94,23 +94,23 @@ There are no options to configure afterwards.
 
 | Entity | Type | Description |
 |---|---|---|
-| Winbot (vacuum) | Vacuum | Start (resumes if paused), pause, stop, return, spot clean. **Fan speed** is the cleaning mode: Deep (`deep`), Edge (`edge`), Spot (`spot`), 5 minutes (`5_minutes`), 10 minutes (`10_minutes`). The names are translated; automations use the values in brackets (the old names like `10 minutes` from v0.2.2 and earlier still work in `vacuum.set_fan_speed`, but templates that read `fan_speed` see the new values). Picking a mode sets what Start uses, or switches immediately mid-clean. Like the app, the commands only work while the robot is attached to the glass (otherwise they give an error); picking a mode works any time |
+| Winbot (vacuum) | Vacuum | Start (resumes if paused), pause, stop, return, spot clean. **Fan speed** is the cleaning mode: Deep (`deep`), Edge (`edge`), Spot (`spot`), 5 minutes (`5_minutes`), 10 minutes (`10_minutes`), and on the Mini 2 also Quick (`quick`) and Thorough (`thorough`). The names are translated; automations use the values in brackets (the old names like `10 minutes` from v0.2.2 and earlier still work in `vacuum.set_fan_speed`, but templates that read `fan_speed` see the new values). Picking a mode sets what Start uses, or switches immediately mid-clean. Like the app, the commands only work while the robot is attached to the glass (otherwise they give an error); picking a mode works any time |
 | Status | Sensor | Off, Idle, Cleaning, Paused, Returning, Remote control. "Off" means the robot isn't advertising (switched off or out of range) |
 | Battery | Sensor | Battery level. The W2 Pro Omni reports 5 steps, so this moves in 20% steps. The W1 Pro reports a percentage, but only while unplugged; plugged in, this keeps the last reading (unknown after a Home Assistant restart, until it's unplugged). Not on the Mini 2, which doesn't report a level |
 | Battery low | Binary sensor | Only on the Mini 2, instead of Battery: on when the robot reports its backup battery low (it did right after being unplugged) |
 | Plugged in | Binary sensor | Only on the Mini 2 and W1 Pro: off when it's unplugged and running on its battery. Unplugged on the glass, the Mini 2 stops answering on the open connection; Home Assistant reconnects at its next check to see it |
-| Cleaning mode | Sensor | Mode the robot reports: Deep, Auto, Edge, Spot, Return, Remote control |
+| Cleaning mode | Sensor | Mode the robot reports: Deep, Auto, Thorough, Edge, Spot, Return, Remote control. Auto is the Mini 2's Quick |
 | Cleaning | Event | Fires **Started** (`started`) when a clean starts, with `source` `button` (the robot's own button) or `app` (the ECOVACS HOME app or Home Assistant; the robot doesn't tell them apart), **Done cleaning** (`finished`) when a clean completes on its own, **Done returning** (`returned`) when a return completes, **Interrupted** when the robot goes off mid-clean, **Error** when it reports an error (it stops when that happens; the codes are in the event's `error_codes` attribute), **Out of water** (`out_of_water`) when the robot reports its tank ran dry (once per clean; the Out of water binary sensor shows the same thing as a state), **Wiping pad dirty** (`pad_dirty`) when the robot stops mid-clean because its wiping pad is dirty (it also says so out loud; Done cleaning doesn't fire, since there's glass left: per the ECOVACS HOME app, it cleans the rest once the pad is washed and the robot is put back on the same glass) |
 | Bumper | Event (disabled by default) | Fires **Bumped** when the robot reports hitting something, with the robot's `code` (always `br,` so far). It doesn't say which edge or bumper: every edge, a corner and both bumpers gave the same code. It repeats about once a second while the robot presses against the frame |
 | Charging | Binary sensor | Whether the battery is charging. On the W2 Pro Omni it stays on while plugged in, even when full. Not on the W1 Pro, which doesn't report it |
 | Attached to glass | Binary sensor | Whether suction is on, which is when the robot is on the window. The vacuum commands, driving and Spray need it |
 | Out of water | Binary sensor | On when the robot reports an empty tank. The robot only says so in a message during a clean (the full status doesn't include it), so the last value is kept, also across Home Assistant restarts, until the robot reports again. Unknown until the first report. The robot doesn't report a refilled tank (nothing after a refill, a start or a spray), so the sensor turns off when a new clean starts and back on if the robot reports the tank empty again |
 | Spray | Button | Spray once. Unavailable while the robot isn't attached to the glass |
-| Spin wheels forward / backward | Button | Wheel cleaning: spins the treads for about 5 seconds so you can wipe them, then they stop by themselves. Unavailable while the robot is attached to the glass, where spinning would drive it |
+| Spin wheels forward / backward | Button | Spins the treads so you can wipe them, then stops automatically. About 5 seconds on the W2 Pro Omni and 1.5 seconds for a forward spin on the W1 Pro. Unavailable while the robot is attached to the glass, where spinning would drive it |
 | Automatic spraying | Switch | Let the robot spray on its own while cleaning |
 | Voice volume | Number | Volume of the robot's voice prompts, 0-63 (the app was seen sending 7, 14 and 21). The robot beeps at the new volume when it changes |
 | Bluetooth connection | Switch | Whether Home Assistant uses the robot's Bluetooth connection. Turn it off to make Home Assistant disconnect and stay off, so the ECOVACS HOME app or another device can connect (see below) |
-| Last trigger | Sensor (diagnostic, disabled by default) | What the robot says caused its last state change: Robot button, Home Assistant, App or Home Assistant, Work complete, or Wiping pad dirty. The robot reports the app and Home Assistant alike, so this shows Home Assistant only when the change came within 5 seconds of a command Home Assistant sent over the same connection, and App or Home Assistant otherwise (for example when Home Assistant reconnects and finds a change made while it wasn't connected). The Status sensor's `last_trigger` attribute keeps the robot's raw value |
+| Last trigger | Sensor (diagnostic, disabled by default) | What the robot says caused its last state change: Robot button, Home Assistant, App or Home Assistant, Work complete, Wiping pad dirty, or Alert. On the W1 Pro, Alert can follow a fault. The Error code sensor gives the number. The robot reports the app and Home Assistant alike, so this shows Home Assistant only when the change came within 5 seconds of a command Home Assistant sent over the same connection, and App or Home Assistant otherwise (for example when Home Assistant reconnects and finds a change made while it wasn't connected). The Status sensor's `last_trigger` attribute keeps the robot's raw value |
 | Error code | Sensor (diagnostic) | Raw error codes; `0` means no error |
 | Charge count, Out of water count, Fall count | Sensor (diagnostic) | Lifetime counters the robot keeps: how many times it was charged, ran out of water, and fell (the robot's `fall_count`, which has stayed at 0 so far). The W1 Pro only has Out of water count. The robot reports more statistics (windows and area cleaned, button presses, battery temperature), but their layout isn't decoded yet; they're included in diagnostics |
 | Signal strength | Sensor (diagnostic) | Bluetooth signal of the robot's advertisements, as heard by the best adapter or proxy. Unknown when the robot hasn't advertised for 2 minutes, as during a clean, when it stops advertising |
@@ -139,7 +139,9 @@ This switch replaced **Let the app connect** (which worked the other way round: 
 
 ### Remote control
 
-The **Drive** action (below) drives the robot without the app, like the app's joystick. The robot first turns to face the direction, then drives, and it may back up instead of turning around. It stops by itself about a second after the last move message, also if the connection drops, and stops when it bumps into the frame.
+On the **W2 Pro Omni**, the **Drive** action (below) drives the robot without the app, like the app's joystick. The robot first turns to face the direction, then drives, and it may back up instead of turning around. It stops by itself about a second after the last move message, also if the connection drops, and stops when it bumps into the frame. The same move command works on the **Mini 2**.
+
+On the **W1 Pro**, ECOVACS HOME uses [robot-relative joystick commands](docs/protocol.md#w1-pro-joystick). The Drive action below sends window angles. Its compatibility with the W1 Pro is unconfirmed.
 
 Home Assistant's dashboard has no hold-to-drive control (a button fires once when tapped and once when held, with nothing on release), so from a dashboard each press is one drive of a fixed length, not the app's continuous joystick.
 
@@ -430,10 +432,19 @@ These apply to every model tested so far (see [Supported devices](#supported-dev
 
 ### Winbot Mini 2
 
-Found by a user in [#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7).
+Found by a user in [#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7) and [#37](https://github.com/vemboy200/ha-ecovacs-winbot/issues/37).
 
 - **No battery level.** It only reports battery low and whether it's plugged in, so it gets Battery low and Plugged in instead of Battery.
 - **Goes silent when unplugged on the glass.** It keeps cleaning on its backup battery but stops answering on the open connection. Home Assistant disconnects and reconnects on the next check to see the change.
+- **Edge turns into Quick.** After about half a minute along the edges, the robot carries on cleaning in Quick, and the mode shown changes with it. It does the same from the ECOVACS HOME app.
+- **Spot is short.** It ends by itself after about 12 seconds.
+
+### Winbot W1 Pro
+
+Found by two users in [#30](https://github.com/vemboy200/ha-ecovacs-winbot/issues/30) and [#42](https://github.com/vemboy200/ha-ecovacs-winbot/pull/42).
+
+- **Battery only updates while unplugged.** Plugged in, the robot reports 0, so Battery keeps the last reading.
+- **The Drive action may not work.** Its app drives with a different command (forward, back, turn left, turn right), which the integration doesn't send yet. The command Drive sends did nothing during a paused clean, and hasn't been tried while the robot is idle on the glass.
 
 ## Troubleshooting
 

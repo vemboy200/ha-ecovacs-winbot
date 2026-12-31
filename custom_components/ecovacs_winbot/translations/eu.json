@@ -102,6 +102,7 @@
         "state": {
           "depth": "Sakona",
           "auto": "Automatikoa",
+          "fine": "Zehatza",
           "border": "Ertzak",
           "spot": "Puntuala",
           "return": "Itzulera",
@@ -127,6 +128,7 @@
           "app": "Aplikazioa edo Home Assistant",
           "work_complete": "Lana osatuta",
           "bpc": "Garbiketa-zapia zikin dago",
+          "alert": "Alerta",
           "home_assistant": "Home Assistant"
         }
       }
@@ -148,7 +150,9 @@
               "edge": "Ertzak",
               "spot": "Puntuala",
               "5_minutes": "5 minutu",
-              "10_minutes": "10 minutu"
+              "10_minutes": "10 minutu",
+              "quick": "Azkarra",
+              "thorough": "Zehatza"
             }
           }
         }

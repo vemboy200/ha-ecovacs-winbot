@@ -102,6 +102,7 @@
         "state": {
           "depth": "Profond",
           "auto": "Auto",
+          "fine": "Minutieux",
           "border": "Bords",
           "spot": "Zone",
           "return": "Retour",
@@ -127,6 +128,7 @@
           "app": "App ou Home Assistant",
           "work_complete": "Travail terminé",
           "bpc": "Lingette de nettoyage sale",
+          "alert": "Alerte",
           "home_assistant": "Home Assistant"
         }
       }
@@ -148,7 +150,9 @@
               "edge": "Bords",
               "spot": "Zone",
               "5_minutes": "5 minutes",
-              "10_minutes": "10 minutes"
+              "10_minutes": "10 minutes",
+              "quick": "Rapide",
+              "thorough": "Minutieux"
             }
           }
         }

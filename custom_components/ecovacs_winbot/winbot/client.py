@@ -17,6 +17,7 @@ from bleak_retry_connector import (
 )
 
 from .models import CleanMode, WinbotStats, WinbotStatus, apply_info, apply_section, parse_stats
+from .products import model_id_from_name, sends_clean_like_mini_2
 from .protocol import Frame, FrameAssembler, FrameKind, encode_request, new_msg_id, redact
 
 _LOGGER = logging.getLogger(__name__)
@@ -68,6 +69,8 @@ class WinbotClient:
         self._expected_disconnect = False
         self.status = WinbotStatus()
         self.last_seen = 0.0
+        # The Mini 2's app numbers its clean commands (seq); the robot accepted any start value.
+        self._clean_seq = 0
 
     @property
     def is_connected(self) -> bool:
@@ -228,11 +231,21 @@ class WinbotClient:
             "type": str(mode),
             "direction": direction,
         }
-        if mode in (CleanMode.DEPTH, CleanMode.BORDER):
+        if mode in (CleanMode.DEPTH, CleanMode.BORDER) or (mode is CleanMode.SPOT and self._mini_2_clean):
             content["windowType"] = "inner"
         await self._clean({"act": "start", "content": content})
 
+    @property
+    def _mini_2_clean(self) -> bool:
+        model_id = self.status.model_id or model_id_from_name(self._ble_device.name)
+        return sends_clean_like_mini_2(model_id)
+
     async def _clean(self, data: dict[str, Any]) -> None:
+        if self._mini_2_clean:
+            # As the Mini 2's app sends it. Without ts and seq, the Mini 2 switches to auto
+            # about 0.1 s after a mode change (issue #37).
+            self._clean_seq += 1
+            data = {"ts": int(time.time()), **data, "seq": self._clean_seq}
         await self.request("clean", data, answer_push="onCleanInfo")
 
     def _current_content(self) -> dict[str, Any]:

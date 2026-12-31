@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from pytest_homeassistant.components.bluetooth import generate_ble_device
 
-from custom_components.ecovacs_winbot.winbot import WinbotClient, WinbotStatus, redact
+from custom_components.ecovacs_winbot.winbot import CleanMode, WinbotClient, WinbotStatus, redact
 from custom_components.ecovacs_winbot.winbot.models import apply_info, apply_section, parse_stats
-from custom_components.ecovacs_winbot.winbot.protocol import crc8
+from custom_components.ecovacs_winbot.winbot.protocol import crc8, decode_frame
 
 
 def test_redact_hides_robot_identifiers() -> None:
@@ -124,6 +124,30 @@ def test_push_with_bad_crc_is_dropped(corrupt: bool, level: int | None) -> None:
     assert client.status.battery_level == level
 
 
+def _inner_with_crc(crc: int) -> bytes:
+    """Return a push (without its first 3 bytes and CRC) whose computed CRC is crc."""
+    for value in range(5000):
+        inner = b'onTest\0j{"body":{"data":{"value":%d}}}' % value
+        if crc8(inner) == crc:
+            return inner
+    raise AssertionError(f"no frame found for CRC {crc:#x}")
+
+
+@pytest.mark.parametrize(("computed", "sent"), [(0x0A, 0x14), (0x5C, 0x66), (0x60, 0x6A)])
+def test_substituted_crc_is_accepted(computed: int, sent: int) -> None:
+    """Newline, backslash and backtick CRCs arrive 10 higher; both forms are valid."""
+    inner = _inner_with_crc(computed)
+    assert decode_frame(b"`FR" + inner + bytes([sent])).crc_ok
+    assert decode_frame(b"`FR" + inner + bytes([computed])).crc_ok
+    assert not decode_frame(b"`FR" + inner + bytes([sent + 1])).crc_ok
+
+
+def test_other_crcs_have_no_substitute() -> None:
+    """A CRC 10 higher than an ordinary one is still wrong, and an ordinary 0x6A is still right."""
+    assert not decode_frame(b"`FR" + _inner_with_crc(0x20) + b"\x2a").crc_ok
+    assert decode_frame(b"`FR" + _inner_with_crc(0x6A) + b"\x6a").crc_ok
+
+
 def _battery(value: int, *, plugged_in: bool) -> dict[str, int]:
     return {"isEnergize": int(plugged_in), "value": value, "isLow": 0}
 
@@ -164,3 +188,55 @@ def test_w1_pro_battery_while_plugged_in() -> None:
     assert status.battery_percent == 85
     # Empty while unplugged is a real reading.
     assert apply_section(status, "onBatteryInfo", _battery(0, plugged_in=False)).battery_percent == 0
+
+
+async def test_mini_2_clean_has_ts_and_seq() -> None:
+    """The Mini 2 gets ts and a counting seq on every clean, and windowType for Spot (issue #37)."""
+    client = WinbotClient(generate_ble_device("AA:BB:CC:DD:0B:C4", "WINBOT_zbsb7p_0001"))
+    with (
+        patch.object(client, "request", AsyncMock()) as request,
+        patch("custom_components.ecovacs_winbot.winbot.client.time.time", return_value=1798626767.5),
+    ):
+        await client.start(CleanMode.SPOT, border=False)
+        await client.pause()
+        await client.resume()
+        await client.stop()
+        await client.return_home()
+    sent = [call.args[1] for call in request.await_args_list]
+    assert sent[0] == {
+        "ts": 1798626767,
+        "act": "start",
+        "content": {"duration": 0, "border": 0, "type": "spot", "direction": "normal", "windowType": "inner"},
+        "seq": 1,
+    }
+    assert [(data["act"], data["seq"]) for data in sent] == [
+        ("start", 1),
+        ("pause", 2),
+        ("resume", 3),
+        ("stop", 4),
+        ("start", 5),
+    ]
+    assert all(data["ts"] == 1798626767 for data in sent)
+
+
+async def test_other_models_clean_without_ts_and_seq() -> None:
+    """Other models get the clean commands as the W2 Pro Omni's app sends them."""
+    client = WinbotClient(generate_ble_device("AA:BB:CC:DD:0B:C4", "WINBOT_b7oysg_0001"))
+    with patch.object(client, "request", AsyncMock()) as request:
+        await client.start(CleanMode.SPOT, border=False)
+        await client.pause()
+    request.assert_any_await(
+        "clean",
+        {"act": "start", "content": {"duration": 0, "border": 0, "type": "spot", "direction": "normal"}},
+        answer_push="onCleanInfo",
+    )
+    assert all("ts" not in call.args[1] and "seq" not in call.args[1] for call in request.await_args_list)
+
+
+async def test_mini_2_from_status_model_id() -> None:
+    """The model id from getInfo counts too, for a robot heard without its name."""
+    client = WinbotClient(generate_ble_device("AA:BB:CC:DD:0B:C4", None))
+    client.status = WinbotStatus(model_id="zbsb7p")
+    with patch.object(client, "request", AsyncMock()) as request:
+        await client.stop()
+    assert request.await_args.args[1]["seq"] == 1

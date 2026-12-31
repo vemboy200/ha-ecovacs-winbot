@@ -16,6 +16,8 @@ class CleanMode(StrEnum):
 
     DEPTH = "depth"
     BORDER = "border"
+    AUTO = "auto"  # Quick in the Mini 2's app
+    FINE = "fine"  # Thorough in the Mini 2's app
     SPOT = "spot"
     RETURN = "return"
 
@@ -40,7 +42,7 @@ class WinbotStatus:
     battery_low: bool | None = None
     attached: bool | None = None  # adsorption (suction on)
     state: str | None = None  # raw: idle / clean / move
-    trigger: str | None = None  # raw: button / app / workComplete / bpc
+    trigger: str | None = None  # raw: button / app / workComplete / bpc / alert
     router: str | None = None  # raw clean mode
     motion_state: str | None = None  # working / pause
     border: int | None = None

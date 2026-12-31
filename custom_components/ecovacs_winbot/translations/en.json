@@ -102,6 +102,7 @@
         "state": {
           "depth": "Deep",
           "auto": "Auto",
+          "fine": "Thorough",
           "border": "Edge",
           "spot": "Spot",
           "return": "Return",
@@ -127,6 +128,7 @@
           "app": "App or Home Assistant",
           "work_complete": "Work complete",
           "bpc": "Wiping pad dirty",
+          "alert": "Alert",
           "home_assistant": "Home Assistant"
         }
       }
@@ -148,7 +150,9 @@
               "edge": "Edge",
               "spot": "Spot",
               "5_minutes": "5 minutes",
-              "10_minutes": "10 minutes"
+              "10_minutes": "10 minutes",
+              "quick": "Quick",
+              "thorough": "Thorough"
             }
           }
         }

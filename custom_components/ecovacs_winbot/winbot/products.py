@@ -60,6 +60,14 @@ NO_BATTERY_LEVEL: frozenset[str] = frozenset({"zbsb7p"})
 # Reported for 4xq430 (issue #30); the other ids are assumed to be the same robot.
 WINBOT_W1_PRO: frozenset[str] = frozenset({"19xe25", "4xq430", "62uooe", "gcmyi7"})
 
+# Models whose app adds `ts` (Unix time) and `seq` (a counter) to every clean command, and
+# windowType "inner" to Spot. Without ts and seq, the Mini 2 switches to auto about 0.1 s after
+# a mode change (issue #37). The W2 Pro Omni's app sends neither.
+MINI_2_CLEAN: frozenset[str] = frozenset({"zbsb7p"})
+
+# Models whose app has the Quick (auto) and Thorough (fine) modes (issue #37).
+QUICK_AND_THOROUGH: frozenset[str] = frozenset({"zbsb7p"})
+
 _ADVERTISED_NAME = re.compile(r"^WINBOT_([0-9a-z]+)_")
 
 
@@ -91,6 +99,16 @@ def reports_charge_and_fall_counts(model_id: str | None) -> bool:
 def reports_plugged_in(model_id: str | None) -> bool:
     """Return True for models whose isEnergize is known to follow the plug (it stays 1 on the W2 Pro Omni)."""
     return model_id in NO_BATTERY_LEVEL or model_id in WINBOT_W1_PRO
+
+
+def sends_clean_like_mini_2(model_id: str | None) -> bool:
+    """Return True for models whose clean commands carry ts, seq, and windowType for Spot."""
+    return model_id in MINI_2_CLEAN
+
+
+def has_quick_and_thorough(model_id: str | None) -> bool:
+    """Return True for models with the Quick (auto) and Thorough (fine) modes."""
+    return model_id in QUICK_AND_THOROUGH
 
 
 def model_id_from_name(name: str | None) -> str | None:

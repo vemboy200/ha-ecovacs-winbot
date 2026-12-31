@@ -24,7 +24,7 @@ from .winbot.products import reports_battery_level, reports_charge_and_fall_coun
 PARALLEL_UPDATES = 0
 
 STATE_OFF = "off"
-CLEAN_MODES = ["depth", "auto", "border", "spot", "return", "control"]
+CLEAN_MODES = ["depth", "auto", "fine", "border", "spot", "return", "control"]
 # The robot's trigger values, as state keys (which have to be lowercase).
 TRIGGER_STATES = {trigger: trigger.replace("workComplete", "work_complete") for trigger in TRIGGERS}
 # An "app" trigger known to come from Home Assistant.

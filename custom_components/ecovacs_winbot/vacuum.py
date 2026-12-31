@@ -28,6 +28,7 @@ from .const import DOMAIN
 from .coordinator import WinbotConfigEntry, WinbotCoordinator
 from .entity import WinbotEntity
 from .winbot import Activity, CleanMode, WinbotError, WinbotStatus
+from .winbot.products import has_quick_and_thorough
 
 PARALLEL_UPDATES = 1
 
@@ -58,9 +59,15 @@ MODES: dict[str, Mode] = {
     "5_minutes": Mode(CleanMode.DEPTH, border=True, duration=5),
     "10_minutes": Mode(CleanMode.DEPTH, border=True, duration=10),
 }
+# Only on models in products.QUICK_AND_THOROUGH (the Mini 2), as its app sent them (issue #37).
+QUICK_AND_THOROUGH_MODES: dict[str, Mode] = {
+    "quick": Mode(CleanMode.AUTO, border=False),
+    "thorough": Mode(CleanMode.FINE, border=False),
+}
 DEFAULT_MODE = "deep"
 # The mode for each cleaning mode the robot reports.
 MODE_NAMES: dict[str, str] = {CleanMode.DEPTH: "deep", CleanMode.BORDER: "edge", CleanMode.SPOT: "spot"}
+QUICK_AND_THOROUGH_NAMES: dict[str, str] = {CleanMode.AUTO: "quick", CleanMode.FINE: "thorough"}
 # Mode names from v0.2.2 and earlier, still accepted so existing automations keep working.
 OLD_MODE_NAMES: dict[str, str] = {
     "Deep": "deep",
@@ -71,11 +78,20 @@ OLD_MODE_NAMES: dict[str, str] = {
 }
 
 
-def _mode_from_status(status: WinbotStatus) -> str | None:
+def _modes(model_id: str | None) -> dict[str, Mode]:
+    """The modes a model offers."""
+    return MODES | QUICK_AND_THOROUGH_MODES if has_quick_and_thorough(model_id) else MODES
+
+
+def _mode_from_status(status: WinbotStatus, model_id: str | None) -> str | None:
     """Name of the mode the robot reports, if it's one of ours."""
     if status.router == CleanMode.DEPTH and status.duration in (5, 10):
         return f"{status.duration}_minutes"
-    return MODE_NAMES.get(status.router) if status.router else None
+    if not status.router:
+        return None
+    if has_quick_and_thorough(model_id) and status.router in QUICK_AND_THOROUGH_NAMES:
+        return QUICK_AND_THOROUGH_NAMES[status.router]
+    return MODE_NAMES.get(status.router)
 
 
 async def async_setup_entry(
@@ -104,8 +120,12 @@ class WinbotVacuum(WinbotEntity, StateVacuumEntity):
     def __init__(self, coordinator: WinbotCoordinator) -> None:
         """Initialize."""
         super().__init__(coordinator, StateVacuumEntityDescription(key="vacuum", translation_key="vacuum"))
-        self._attr_fan_speed_list = list(MODES)
         self._selected = DEFAULT_MODE
+
+    @property
+    def fan_speed_list(self) -> list[str]:
+        """The modes this model offers (the model id can arrive after setup)."""
+        return list(_modes(self.coordinator.model_id))
 
     @property
     def available(self) -> bool:
@@ -123,7 +143,9 @@ class WinbotVacuum(WinbotEntity, StateVacuumEntity):
     @property
     def fan_speed(self) -> str | None:
         """Mode in use while cleaning; otherwise the mode Start will use."""
-        if self.coordinator.data.is_active and (current := _mode_from_status(self.coordinator.data)):
+        if self.coordinator.data.is_active and (
+            current := _mode_from_status(self.coordinator.data, self.coordinator.model_id)
+        ):
             return current
         return self._selected
 
@@ -140,7 +162,7 @@ class WinbotVacuum(WinbotEntity, StateVacuumEntity):
             ) from err
 
     async def _start(self, name: str) -> None:
-        mode = MODES[name]
+        mode = _modes(self.coordinator.model_id)[name]
         await self._run("start", mode=mode.mode, border=mode.border, duration=mode.duration)
 
     async def async_start(self) -> None:
@@ -173,11 +195,11 @@ class WinbotVacuum(WinbotEntity, StateVacuumEntity):
     async def async_set_fan_speed(self, fan_speed: str, **kwargs: Any) -> None:
         """Pick the cleaning mode; switches immediately if already cleaning."""
         fan_speed = OLD_MODE_NAMES.get(fan_speed, fan_speed)
-        if fan_speed not in MODES:
+        if fan_speed not in self.fan_speed_list:
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
                 translation_key="unknown_mode",
-                translation_placeholders={"mode": fan_speed, "modes": ", ".join(MODES)},
+                translation_placeholders={"mode": fan_speed, "modes": ", ".join(self.fan_speed_list)},
             )
         self._selected = fan_speed
         if self.coordinator.data.activity in (Activity.CLEANING, Activity.PAUSED):

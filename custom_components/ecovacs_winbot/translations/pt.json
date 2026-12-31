@@ -102,6 +102,7 @@
         "state": {
           "depth": "Profunda",
           "auto": "Automática",
+          "fine": "Minuciosa",
           "border": "Bordas",
           "spot": "Localizada",
           "return": "Regressar",
@@ -127,6 +128,7 @@
           "app": "App ou Home Assistant",
           "work_complete": "Trabalho concluído",
           "bpc": "Pano de limpeza sujo",
+          "alert": "Alerta",
           "home_assistant": "Home Assistant"
         }
       }
@@ -148,7 +150,9 @@
               "edge": "Bordas",
               "spot": "Localizada",
               "5_minutes": "5 minutos",
-              "10_minutes": "10 minutos"
+              "10_minutes": "10 minutos",
+              "quick": "Rápida",
+              "thorough": "Minuciosa"
             }
           }
         }
