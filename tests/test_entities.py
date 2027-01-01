@@ -846,6 +846,87 @@ async def test_w1_pro_statistics(
     assert hass.states.get(no_water).state == "3"
 
 
+async def test_joystick(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_robot: MagicMock,
+) -> None:
+    """The relative action reads the model from getInfo and leaves Drive alone."""
+    await _setup(hass, mock_config_entry, mock_robot, replace(READY, model_id="4xq430"))
+    for direction, duration in (("forward", None), ("backward", 0), ("left", 0.5), ("right", 10)):
+        data = {ATTR_ENTITY_ID: VACUUM, "direction": direction}
+        if duration is not None:
+            data["duration"] = duration
+        await hass.services.async_call(DOMAIN, WinbotService.JOYSTICK, data, blocking=True)
+        mock_robot.joystick.assert_awaited_with(
+            direction=direction, duration=1.0 if duration is None else duration
+        )
+    mock_robot.drive.assert_not_awaited()
+    mock_robot.stop.assert_not_awaited()
+
+    mock_robot.joystick.side_effect = WinbotError("no answer to move")
+    with pytest.raises(HomeAssistantError) as err:
+        await hass.services.async_call(DOMAIN, WinbotService.JOYSTICK, data, blocking=True)
+    assert err.value.translation_key == "command_failed"
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {},
+        {"direction": "up"},
+        {"direction": "left", "duration": -1},
+        {"direction": "right", "duration": 10.1},
+        {"direction": "forward", "angle": 90},
+        {"direction": "backward", "speed": 2},
+    ],
+)
+async def test_joystick_invalid(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_robot: MagicMock,
+    data: dict[str, object],
+) -> None:
+    """Only relative directions and a duration of 0 to 10 seconds are valid."""
+    await _setup(hass, mock_config_entry, mock_robot, replace(READY, model_id="4xq430"))
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            DOMAIN, WinbotService.JOYSTICK, {ATTR_ENTITY_ID: VACUUM, **data}, blocking=True
+        )
+    mock_robot.joystick.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    ("status", "key"),
+    [
+        (replace(READY, model_id="b7oysg"), "joystick_unsupported"),
+        (replace(READY, model_id="zbsb7p"), "joystick_unsupported"),
+        (replace(READY, attached=False), "not_on_glass"),
+        (replace(READY, attached=None), "joystick_unavailable"),
+        (replace(READY, error_codes=(3035,)), "joystick_unavailable"),
+        (CLEANING, "joystick_unavailable"),
+        (PAUSED, "joystick_unavailable"),
+    ],
+)
+async def test_joystick_refreshes_before_moving(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_robot: MagicMock,
+    status: WinbotStatus,
+    key: str,
+) -> None:
+    """Use the latest status even on an open connection and never cancel a clean."""
+    await _setup(hass, mock_config_entry, mock_robot, replace(READY, model_id="4xq430"))
+    mock_robot.get_info.return_value = status
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            DOMAIN, WinbotService.JOYSTICK, {ATTR_ENTITY_ID: VACUUM, "direction": "forward"}, blocking=True
+        )
+    assert err.value.translation_key == key
+    mock_robot.joystick.assert_not_awaited()
+    mock_robot.stop.assert_not_awaited()
+
+
 async def test_drive(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,

@@ -6,7 +6,7 @@ Cleaning modes are exposed as fan speeds (like Roborock does for its modes):
 pick one, then Start uses it; picking one mid-clean switches right away.
 The fan speed values are keys; their names are translated in strings.json.
 
-The drive action (remote control, like the app's joystick) targets this entity.
+The drive and joystick actions target this entity.
 """
 
 from __future__ import annotations
@@ -191,6 +191,10 @@ class WinbotVacuum(WinbotEntity, StateVacuumEntity):
     async def async_drive(self, angle: int, speed: int, duration: float) -> None:
         """Drive toward angle at speed 1 to 3 for duration seconds (the drive action; its schema limits the values)."""
         await self._run("drive", angle=angle, speed=speed, duration=duration)
+
+    async def async_joystick(self, direction: str, duration: float) -> None:
+        """Move along the W1 Pro's heading or turn it in place."""
+        await self._run("joystick", direction=direction, duration=duration)
 
     async def async_set_fan_speed(self, fan_speed: str, **kwargs: Any) -> None:
         """Pick the cleaning mode; switches immediately if already cleaning."""

@@ -168,6 +168,12 @@
     },
     "not_on_glass": {
       "message": "Winbot-a ez dago kristalari itsatsita."
+    },
+    "joystick_unsupported": {
+      "message": "Joystickaren ekintzak Winbot W1 Pro bat behar du."
+    },
+    "joystick_unavailable": {
+      "message": "Egiaztatu robota beirari itsatsita dagoela eta ez duela errorerik. Joysticka erabili aurretik, gelditu abian edo pausatuta dagoen garbiketa."
     }
   },
   "services": {
@@ -187,6 +193,30 @@
           "name": "Iraupena",
           "description": "Zenbat denboraz jarraitu behar duen mugitzen, segundotan. 0 bultzada labur bat da."
         }
+      }
+    },
+    "joystick": {
+      "name": "W1 Pro-ren joysticka",
+      "description": "Mugitu W1 Pro bere uneko norabidean edo biratu bere lekuan.",
+      "fields": {
+        "direction": {
+          "name": "Norabidea",
+          "description": "Aurrera eta atzera robotaren orientazioaren araberakoak dira. Ezkerra eta eskuina aukeratuta, robotak bira egiten du."
+        },
+        "duration": {
+          "name": "Iraupena",
+          "description": "Agindua zenbat segundoz errepikatu. Erabili 0 behin bakarrik sakatzeko. Azken agindutik 1,7 segundo ingurura, robotak geldirik dagoela adierazten du."
+        }
+      }
+    }
+  },
+  "selector": {
+    "joystick_direction": {
+      "options": {
+        "forward": "Aurrera",
+        "backward": "Atzera",
+        "left": "Biratu ezkerrera",
+        "right": "Biratu eskuinera"
       }
     }
   }

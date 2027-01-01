@@ -31,3 +31,30 @@ drive:
           step: 0.1
           unit_of_measurement: s
           mode: box
+
+joystick:
+  target:
+    entity:
+      integration: ecovacs_winbot
+      domain: vacuum
+  fields:
+    direction:
+      required: true
+      example: forward
+      selector:
+        select:
+          translation_key: joystick_direction
+          options:
+            - forward
+            - backward
+            - left
+            - right
+    duration:
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 10
+          step: 0.1
+          unit_of_measurement: s
+          mode: box

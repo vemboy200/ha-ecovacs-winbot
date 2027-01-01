@@ -21,15 +21,20 @@ from .winbot.products import (
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
+DRIVE_DURATION = vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_DRIVE_SECONDS))
 DRIVE_SCHEMA = cv.make_entity_service_schema(
     {
         vol.Required(WinbotServiceArgument.ANGLE): vol.All(vol.Coerce(int), vol.Range(min=0, max=360)),
         vol.Optional(WinbotServiceArgument.SPEED, default=DEFAULT_SPEED): vol.All(
             vol.Coerce(int), vol.Range(min=1, max=3)
         ),
-        vol.Optional(WinbotServiceArgument.DURATION, default=1): vol.All(
-            vol.Coerce(float), vol.Range(min=0, max=MAX_DRIVE_SECONDS)
-        ),
+        vol.Optional(WinbotServiceArgument.DURATION, default=1): DRIVE_DURATION,
+    }
+)
+JOYSTICK_SCHEMA = cv.make_entity_service_schema(
+    {
+        vol.Required(WinbotServiceArgument.DIRECTION): vol.In(("forward", "backward", "left", "right")),
+        vol.Optional(WinbotServiceArgument.DURATION, default=1): DRIVE_DURATION,
     }
 )
 
@@ -62,7 +67,7 @@ PLATFORMS: list[Platform] = [
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the drive action."""
+    """Register both remote control actions."""
     service.async_register_platform_entity_service(
         hass,
         DOMAIN,
@@ -70,6 +75,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         entity_domain=VACUUM_DOMAIN,
         schema=DRIVE_SCHEMA,
         func="async_drive",
+    )
+    service.async_register_platform_entity_service(
+        hass,
+        DOMAIN,
+        WinbotService.JOYSTICK,
+        entity_domain=VACUUM_DOMAIN,
+        schema=JOYSTICK_SCHEMA,
+        func="async_joystick",
     )
     return True
 

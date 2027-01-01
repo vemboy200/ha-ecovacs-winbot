@@ -29,6 +29,8 @@ WRITE_CHUNK = 180  # stays under any negotiated MTU we've seen
 # The app repeats wheelMove about every 100 ms while its joystick is held. The robot stops
 # by itself about 1.1 to 1.3 s after the last one (docs/protocol.md).
 DRIVE_INTERVAL = 0.1
+# The W1 Pro app repeats move about every 300 ms, measured between writes (PR #42).
+JOYSTICK_INTERVAL = 0.3
 
 
 class WinbotError(Exception):
@@ -321,3 +323,24 @@ class WinbotClient:
             if loop.time() + DRIVE_INTERVAL > end:
                 return
             await asyncio.sleep(DRIVE_INTERVAL)
+
+    async def joystick(self, direction: str, duration: float = 0) -> None:
+        """Repeat the W1 Pro's acknowledged move command. Zero sends a single press."""
+        loop = asyncio.get_running_loop()
+        end = loop.time() + duration
+        while True:
+            # request() normally reconnects. Never resume a hold after a lost link.
+            if not self.is_connected:
+                raise WinbotConnectionError("disconnected")
+            if not self.status.joystick_ready:
+                raise WinbotCommandError("joystick interrupted")
+            next_write = loop.time() + JOYSTICK_INTERVAL
+            reply = await self.request("move", {"act": direction})
+            if reply.command != "move" or reply.code != 0:
+                raise WinbotCommandError("unexpected reply to move")
+            # The reply takes part of the interval. Releasing means no more writes.
+            if next_write >= end or loop.time() >= end:
+                return
+            await asyncio.sleep(max(0, next_write - loop.time()))
+            if loop.time() >= end:
+                return

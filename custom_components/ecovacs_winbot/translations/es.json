@@ -168,6 +168,12 @@
     },
     "not_on_glass": {
       "message": "El Winbot no está adherido al cristal."
+    },
+    "joystick_unsupported": {
+      "message": "La acción de joystick requiere un Winbot W1 Pro."
+    },
+    "joystick_unavailable": {
+      "message": "Comprueba que el robot esté adherido al cristal y no tenga errores. Detén cualquier limpieza en curso o en pausa antes de usar el joystick."
     }
   },
   "services": {
@@ -187,6 +193,30 @@
           "name": "Duración",
           "description": "Cuánto tiempo debe seguir desplazándose, en segundos. 0 equivale a un pequeño empujón."
         }
+      }
+    },
+    "joystick": {
+      "name": "Joystick del W1 Pro",
+      "description": "Desplaza el W1 Pro en su orientación actual o hazlo girar sobre sí mismo.",
+      "fields": {
+        "direction": {
+          "name": "Dirección",
+          "description": "Avanzar y retroceder siguen la orientación del robot. Izquierda y derecha lo hacen girar."
+        },
+        "duration": {
+          "name": "Duración",
+          "description": "Segundos durante los que se repite la orden. Usa 0 para una sola pulsación. El robot indica que está en reposo unos 1,7 segundos después de la última orden."
+        }
+      }
+    }
+  },
+  "selector": {
+    "joystick_direction": {
+      "options": {
+        "forward": "Avanzar",
+        "backward": "Retroceder",
+        "left": "Girar a la izquierda",
+        "right": "Girar a la derecha"
       }
     }
   }

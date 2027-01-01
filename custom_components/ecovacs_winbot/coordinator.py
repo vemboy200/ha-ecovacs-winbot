@@ -56,7 +56,7 @@ from .winbot import (
     WinbotTimeoutError,
     redact,
 )
-from .winbot.products import model_id_from_name, model_name
+from .winbot.products import has_relative_joystick, model_id_from_name, model_name
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -522,18 +522,22 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
         """Run a client command (connecting first if needed).
 
         needs_glass: refuse while the robot reports it isn't attached to the glass (suction
-        off), like the app, which hides those controls then. Unknown attachment isn't refused.
+        off), like the app. The W1 Pro joystick also checks for a confirmed attachment
+        and an idle or manually driven robot before starting a new sequence.
         """
         if self.paused:
             raise WinbotError("the Bluetooth connection switch is off")
         self._mark_active()
         async with self._lock:
             client = self._get_client()
-            if not client.is_connected:
-                # Fresh connection: get the full status first, so the UI is
-                # current right away and pause/stop use the real cleaning mode.
+            fresh = not client.is_connected
+            joystick = method == "joystick"
+            if fresh or joystick:
+                # Refresh under the command lock. A queued joystick press must use the
+                # current attachment, error and cleaning state, even on an open link.
                 status = await client.get_info()
-                self._forget_trigger_source()
+                if fresh:
+                    self._forget_trigger_source()
                 self._handle_new_status(status)
             elif needs_glass and self.data.attached is False:
                 # Suction changes are only pushed, so a missed one leaves this stale:
@@ -545,6 +549,15 @@ class WinbotCoordinator(DataUpdateCoordinator[WinbotStatus]):
                     self._forget_attached()
             if needs_glass and self.data.attached is False:
                 raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_on_glass")
+            if joystick:
+                if not has_relative_joystick(self.model_id):
+                    raise ServiceValidationError(
+                        translation_domain=DOMAIN, translation_key="joystick_unsupported"
+                    )
+                if not self.data.joystick_ready:
+                    raise ServiceValidationError(
+                        translation_domain=DOMAIN, translation_key="joystick_unavailable"
+                    )
             self._command_time = time.monotonic()
             try:
                 await getattr(client, method)(*args, **kwargs)

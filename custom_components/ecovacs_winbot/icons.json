@@ -106,6 +106,9 @@
   "services": {
     "drive": {
       "service": "mdi:arrow-all"
+    },
+    "joystick": {
+      "service": "mdi:gamepad-variant"
     }
   }
 }

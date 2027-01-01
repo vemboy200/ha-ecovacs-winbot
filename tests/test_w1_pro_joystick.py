@@ -2,30 +2,107 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+from pytest_homeassistant.components.bluetooth import generate_ble_device
+
 from custom_components.ecovacs_winbot.winbot import (
     Activity,
+    Frame,
     FrameAssembler,
     FrameKind,
+    WinbotClient,
+    WinbotCommandError,
+    WinbotConnectionError,
     WinbotStatus,
-    encode_request,
 )
 from custom_components.ecovacs_winbot.winbot.models import apply_section
 
 
-def test_w1_pro_joystick_requests_and_reply() -> None:
-    """The iOS joystick uses move with a single act field. The robot echoes the ID."""
-    for act, crc in (("forward", 0x26), ("backward", 0xD8), ("right", 0xA4), ("left", 0xFE)):
-        expected = (
-            b'`FPmove\x0012124\x00qABCD\x00j{"body":{"data":{"act":"'
-            + act.encode()
-            + b'"}}}'
-            + bytes([crc, 0x0A])
-        )
-        assert encode_request("move", {"act": act}, "ABCD") == expected
+@pytest.fixture
+def joystick_client() -> WinbotClient:
+    """A connected W1 Pro on the glass, as checked by the coordinator."""
+    client = WinbotClient(generate_ble_device("AA:BB:CC:DD:0B:C4", "WINBOT_4xq430_0001"))
+    client._client = MagicMock(is_connected=True)
+    client.status = WinbotStatus(model_id="4xq430", state="idle", attached=True, error_codes=(0,))
+    return client
 
-    (reply,) = FrameAssembler().feed(b'`FPmove\x0012124\x00pABCD\x00j{"body":{"code":0,"msg":"ok"}}\xc5\n')
-    assert reply.crc_ok and reply.kind is FrameKind.REPLY
-    assert (reply.command, reply.msg_id, reply.code, reply.data) == ("move", "ABCD", 0, {})
+
+@pytest.mark.parametrize(
+    ("act", "crc"), [("forward", 0x26), ("backward", 0xD8), ("right", 0xA4), ("left", 0xFE)]
+)
+async def test_w1_pro_joystick_requests_and_reply(joystick_client: WinbotClient, act: str, crc: int) -> None:
+    """A nudge writes one captured move frame and accepts its matching reply."""
+    expected = (
+        b'`FPmove\x0012124\x00qABCD\x00j{"body":{"data":{"act":"'
+        + act.encode()
+        + b'"}}}'
+        + bytes([crc, 0x0A])
+    )
+    reply = b'`FPmove\x0012124\x00pABCD\x00j{"body":{"code":0,"msg":"ok"}}\xc5\n'
+
+    async def respond(*args: object) -> None:
+        joystick_client._handle_notify(None, bytearray(reply))
+
+    with (
+        patch("custom_components.ecovacs_winbot.winbot.client.new_msg_id", return_value="ABCD"),
+        patch.object(joystick_client, "_write", side_effect=respond) as write,
+    ):
+        await joystick_client.joystick(act, 0)
+    write.assert_awaited_once_with("move", {"act": act}, expected)
+
+
+async def test_joystick_hold(joystick_client: WinbotClient) -> None:
+    """The 300 ms interval includes the reply time. Releasing needs no extra command."""
+    now = 0.0
+    writes = []
+
+    async def respond(command: str, data: dict[str, str]) -> Frame:
+        nonlocal now
+        assert (command, data) == ("move", {"act": "right"})
+        writes.append(now)
+        now += 0.1
+        joystick_client.status = replace(joystick_client.status, state="move", motion_state="pause")
+        return Frame(FrameKind.REPLY, "move", "ABCD", {"code": 0}, crc_ok=True)
+
+    async def sleep(delay: float) -> None:
+        nonlocal now
+        now += delay
+
+    with (
+        patch("custom_components.ecovacs_winbot.winbot.client.asyncio") as clock,
+        patch.object(joystick_client, "request", side_effect=respond),
+    ):
+        clock.get_running_loop.return_value.time.side_effect = lambda: now
+        clock.sleep = sleep
+        await joystick_client.joystick("right", 1)
+    assert writes == pytest.approx([0, 0.3, 0.6, 0.9])
+
+
+@pytest.mark.parametrize("interrupt", ["disconnect", "detach", "error", "bad_reply"])
+async def test_joystick_interrupted(joystick_client: WinbotClient, interrupt: str) -> None:
+    """Never reconnect or retry a hold after a fault, lost suction or invalid reply."""
+
+    async def respond(*args: object) -> Frame:
+        match interrupt:
+            case "disconnect":
+                joystick_client._client = None
+            case "detach":
+                joystick_client.status = replace(joystick_client.status, attached=False)
+            case "error":
+                joystick_client.status = replace(joystick_client.status, error_codes=(3035,))
+        command = "getInfo" if interrupt == "bad_reply" else "move"
+        return Frame(FrameKind.REPLY, command, "ABCD", {"code": 0}, crc_ok=True)
+
+    with (
+        patch.object(joystick_client, "request", side_effect=respond) as request,
+        patch("custom_components.ecovacs_winbot.winbot.client.asyncio.sleep", new_callable=AsyncMock),
+        pytest.raises(WinbotConnectionError if interrupt == "disconnect" else WinbotCommandError),
+    ):
+        await joystick_client.joystick("forward", 1)
+    request.assert_awaited_once_with("move", {"act": "forward"})
 
 
 def test_w1_pro_joystick_reports_move_while_motion_state_is_pause() -> None:

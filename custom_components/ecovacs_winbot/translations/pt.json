@@ -168,6 +168,12 @@
     },
     "not_on_glass": {
       "message": "O Winbot não está preso ao vidro."
+    },
+    "joystick_unsupported": {
+      "message": "A ação do joystick requer um Winbot W1 Pro."
+    },
+    "joystick_unavailable": {
+      "message": "Verifique se o robô está fixo ao vidro e se não tem erros. Pare qualquer limpeza em curso ou em pausa antes de utilizar o joystick."
     }
   },
   "services": {
@@ -187,6 +193,30 @@
           "name": "Duração",
           "description": "Durante quanto tempo continuar a conduzir, em segundos. 0 é um pequeno toque."
         }
+      }
+    },
+    "joystick": {
+      "name": "Joystick do W1 Pro",
+      "description": "Desloque o W1 Pro na orientação atual ou faça-o rodar sobre si mesmo.",
+      "fields": {
+        "direction": {
+          "name": "Direção",
+          "description": "Avançar e recuar seguem a orientação do robô. Esquerda e direita fazem o robô rodar."
+        },
+        "duration": {
+          "name": "Duração",
+          "description": "Segundos durante os quais o comando se repete. Use 0 para um único toque. O robô indica que está em repouso cerca de 1,7 segundos após o último comando."
+        }
+      }
+    }
+  },
+  "selector": {
+    "joystick_direction": {
+      "options": {
+        "forward": "Avançar",
+        "backward": "Recuar",
+        "left": "Rodar para a esquerda",
+        "right": "Rodar para a direita"
       }
     }
   }

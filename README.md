@@ -23,7 +23,7 @@ The ECOVACS HOME app only talks to the Winbot over Bluetooth, and iOS suspends t
 - Winbot W2 Pro Omni (firmware 2.6.0): tested
 - Winbot Mini: untested (reviews say it doesn't join Wi-Fi)
 - Winbot Mini 2 (firmware 3.6.0): works, reported by a user ([#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7)). It doesn't report a battery level, so it gets Battery low and Plugged in instead of Battery. It also has two more cleaning modes, Quick and Thorough
-- Winbot W1 Pro (OTA version 1.3.1): mostly works, reported by a user ([#30](https://github.com/vemboy200/ha-ecovacs-winbot/issues/30)), and a second owner sent captures of its app ([#42](https://github.com/vemboy200/ha-ecovacs-winbot/pull/42)). It gets Plugged in instead of Charging, and the Drive action may not work (see [Known limitations](#winbot-w1-pro)). Listed here because [a review](https://en.techreviewer.de/ecovacs-winbot-w1-pro-test/) says the app connects over Bluetooth instead of Wi-Fi
+- Winbot W1 Pro (OTA version 1.3.1): mostly works, reported by a user ([#30](https://github.com/vemboy200/ha-ecovacs-winbot/issues/30)), and a second owner sent captures of its app ([#42](https://github.com/vemboy200/ha-ecovacs-winbot/pull/42)). It gets Plugged in instead of Charging and has a separate [W1 Pro joystick](#w1-pro-joystick) action. Listed here because [a review](https://en.techreviewer.de/ecovacs-winbot-w1-pro-test/) says the app connects over Bluetooth instead of Wi-Fi
 
 **Bluetooth, Wi-Fi not confirmed either way**
 
@@ -141,11 +141,11 @@ This switch replaced **Let the app connect** (which worked the other way round: 
 
 On the **W2 Pro Omni**, the **Drive** action (below) drives the robot without the app, like the app's joystick. The robot first turns to face the direction, then drives, and it may back up instead of turning around. It stops by itself about a second after the last move message, also if the connection drops, and stops when it bumps into the frame. The same move command works on the **Mini 2**.
 
-On the **W1 Pro**, ECOVACS HOME uses [robot-relative joystick commands](docs/protocol.md#w1-pro-joystick). The Drive action below sends window angles. Its compatibility with the W1 Pro is unconfirmed.
+On the **W1 Pro**, use [W1 Pro joystick](#w1-pro-joystick). Forward and backward follow the robot's heading. Left and right turn it in place. The action uses the same [commands as ECOVACS HOME](docs/protocol.md#w1-pro-joystick).
 
 Home Assistant's dashboard has no hold-to-drive control (a button fires once when tapped and once when held, with nothing on release), so from a dashboard each press is one drive of a fixed length, not the app's continuous joystick.
 
-An 8-way D-pad for a dashboard, using the built-in grid and button cards, with the robot's status in the middle (tap an arrow for a nudge of about a second, hold it for 2 seconds of driving; replace the entity IDs with yours):
+An 8-way D-pad for **Drive** on the W2 Pro Omni and Mini 2, using the built-in grid and button cards, with the robot's status in the middle (tap an arrow for a nudge of about a second, hold it for 2 seconds of driving; replace the entity IDs with yours):
 
 ```yaml
 type: grid
@@ -334,6 +334,67 @@ data:
   duration: 2
 ```
 
+### W1 Pro joystick
+
+Target the W1 Pro's vacuum entity with `ecovacs_winbot.joystick`. Leave the robot attached to the glass and idle. If a clean is running or paused, use Stop first. You can send another direction while the robot is already under manual control.
+
+| Field | Required | Description |
+|---|---|---|
+| `direction` | Yes | `forward` or `backward` along the robot's heading, `left` or `right` to rotate |
+| `duration` | No | Seconds to repeat the command, 0 to 10. Default 1. Use 0 for one press |
+
+```yaml
+action: ecovacs_winbot.joystick
+target:
+  entity_id: vacuum.winbot_0bc4
+data:
+  direction: left
+  duration: 0
+```
+
+The duration controls how long Home Assistant sends commands. In the captures, the W1 Pro reported idle about 1.7 seconds after the last command, even for a single press.
+
+For a dashboard, paste this four-button card into the manual card editor and replace the entity IDs with yours. Each tap sends one press.
+
+```yaml
+type: grid
+columns: 2
+square: false
+cards:
+  - type: button
+    name: Forward
+    icon: mdi:arrow-up-bold
+    tap_action:
+      action: perform-action
+      perform_action: ecovacs_winbot.joystick
+      target: {entity_id: vacuum.winbot_0bc4}
+      data: {direction: forward, duration: 0}
+  - type: button
+    name: Backward
+    icon: mdi:arrow-down-bold
+    tap_action:
+      action: perform-action
+      perform_action: ecovacs_winbot.joystick
+      target: {entity_id: vacuum.winbot_0bc4}
+      data: {direction: backward, duration: 0}
+  - type: button
+    name: Rotate left
+    icon: mdi:rotate-left
+    tap_action:
+      action: perform-action
+      perform_action: ecovacs_winbot.joystick
+      target: {entity_id: vacuum.winbot_0bc4}
+      data: {direction: left, duration: 0}
+  - type: button
+    name: Rotate right
+    icon: mdi:rotate-right
+    tap_action:
+      action: perform-action
+      perform_action: ecovacs_winbot.joystick
+      target: {entity_id: vacuum.winbot_0bc4}
+      data: {direction: right, duration: 0}
+```
+
 ## Use cases
 
 - Get a phone notification when the robot finishes a window, instead of watching it.
@@ -444,7 +505,7 @@ Found by a user in [#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7)
 Found by two users in [#30](https://github.com/vemboy200/ha-ecovacs-winbot/issues/30) and [#42](https://github.com/vemboy200/ha-ecovacs-winbot/pull/42).
 
 - **Battery only updates while unplugged.** Plugged in, the robot reports 0, so Battery keeps the last reading.
-- **The Drive action may not work.** Its app drives with a different command (forward, back, turn left, turn right), which the integration doesn't send yet. The command Drive sends did nothing during a paused clean, and hasn't been tried while the robot is idle on the glass.
+- **Use [W1 Pro joystick](#w1-pro-joystick) for manual control.** The angle-based Drive command did nothing during a paused clean and hasn't been tried on an idle W1 Pro on the glass. Only model ID `4xq430` has been tested with the relative commands so far.
 
 ## Troubleshooting
 

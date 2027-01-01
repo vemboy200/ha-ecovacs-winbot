@@ -106,6 +106,11 @@ def sends_clean_like_mini_2(model_id: str | None) -> bool:
     return model_id in MINI_2_CLEAN
 
 
+def has_relative_joystick(model_id: str | None) -> bool:
+    """Return True for models whose joystick uses move with a relative direction."""
+    return model_id in WINBOT_W1_PRO
+
+
 def has_quick_and_thorough(model_id: str | None) -> bool:
     """Return True for models with the Quick (auto) and Thorough (fine) modes."""
     return model_id in QUICK_AND_THOROUGH

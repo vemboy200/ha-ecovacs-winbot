@@ -168,6 +168,12 @@
     },
     "not_on_glass": {
       "message": "Le Winbot n'est pas collé à la vitre."
+    },
+    "joystick_unsupported": {
+      "message": "L’action du joystick nécessite un Winbot W1 Pro."
+    },
+    "joystick_unavailable": {
+      "message": "Vérifiez que le robot adhère à la vitre et ne signale aucune erreur. Arrêtez tout nettoyage en cours ou en pause avant d’utiliser le joystick."
     }
   },
   "services": {
@@ -187,6 +193,30 @@
           "name": "Durée",
           "description": "Durée du déplacement en secondes. 0 = petit coup."
         }
+      }
+    },
+    "joystick": {
+      "name": "Joystick du W1 Pro",
+      "description": "Faites avancer ou reculer le W1 Pro selon son orientation ou faites-le pivoter sur place.",
+      "fields": {
+        "direction": {
+          "name": "Direction",
+          "description": "Avancer et reculer suivent l’orientation du robot. Gauche et droite le font pivoter."
+        },
+        "duration": {
+          "name": "Durée",
+          "description": "Durée de répétition de la commande en secondes. Indiquez 0 pour un seul appui. Le robot signale qu’il est au repos environ 1,7 seconde après la dernière commande."
+        }
+      }
+    }
+  },
+  "selector": {
+    "joystick_direction": {
+      "options": {
+        "forward": "Avancer",
+        "backward": "Reculer",
+        "left": "Pivoter à gauche",
+        "right": "Pivoter à droite"
       }
     }
   }

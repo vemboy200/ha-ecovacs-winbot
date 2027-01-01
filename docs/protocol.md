@@ -208,7 +208,7 @@ Its app lists the modes Quick, Deep, Edge, Thorough, Spot and Remote control. Th
 | `sprayWater` | `{"direction": "auto"}` | `{success: 1}` | Spray once now. Works on the Mini 2 |
 | `wheelsStart` | `{"direction": "forward" \| "backward"}` | `code 0` | On the W2 Pro Omni the treads spin for about 5 s, then stop by themselves (tested 2026-11-26 with the robot off the glass, held). No push before, during or after, and no stop command is needed. Sending the other direction mid-spin reverses the treads right away and restarts the timer. The integration offers it only while the robot isn't on the glass. On the W1 Pro eight filmed forward spins lasted about 1.5 s each, also without a stop command |
 | `wheelMove` | `{"angle": <deg>, "speed": 1-3, "act": "move"}` | none | Remote-control driving. See [Remote control](#remote-control). Works on the Mini 2 |
-| `move` | `{"act": "forward" \| "backward" \| "left" \| "right"}` | `code 0` | [W1 Pro joystick](#w1-pro-joystick). The integration doesn't send this command |
+| `move` | `{"act": "forward" \| "backward" \| "left" \| "right"}` | `code 0` | [W1 Pro joystick](#w1-pro-joystick), used by `ecovacs_winbot.joystick` |
 | `getBuryData` | `{}` | lifetime statistics | See [Lifetime statistics](#lifetime-statistics-getburydata) |
 | `XLog` | `{"level","tag","message"}` | | The app sends its own log lines to the robot. The integration doesn't |
 
@@ -274,7 +274,7 @@ The start/pause button isn't counted anywhere in `key_count`; it shows up live a
 
 ## Remote control
 
-The integration's `ecovacs_winbot.drive` action implements the angle-based joystick seen on the W2 Pro Omni. The [W1 Pro joystick](#w1-pro-joystick) uses a different command in the app.
+The integration's `ecovacs_winbot.drive` action implements the angle-based joystick seen on the W2 Pro Omni. The `ecovacs_winbot.joystick` action implements the [W1 Pro joystick](#w1-pro-joystick).
 
 ### W2 Pro Omni joystick
 
@@ -312,6 +312,8 @@ On a W1 Pro (`4xq430`, OTA 1.3.1), ECOVACS HOME on iOS sent `move` with a single
 | Last write to `onCleanInfo` with `idle` / `app` | 1,666–1,777 ms | 1,663–1,686 ms |
 
 Use the outer `state` to track joystick activity. In the app captures, `cleanState` stayed `{"router":"auto","motionState":"pause","direction":"botLeft","times":1}` throughout both states, even on right turns. The times above measure status messages. The captures give no individual track speeds, physical stopping times or behaviour on disconnect.
+
+The [Home Assistant action](../README.md#w1-pro-joystick) reads `getInfo` before each hold. It sends `move` about every 300 ms, waiting for each matching reply and counting the reply time toward the interval. A zero duration sends one request. It ends the hold by ceasing writes. The action never sends `clean` or changes the mode.
 
 #### Spot clean after joystick use
 

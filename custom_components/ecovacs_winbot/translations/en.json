@@ -168,6 +168,12 @@
     },
     "not_on_glass": {
       "message": "The Winbot isn't attached to the glass."
+    },
+    "joystick_unsupported": {
+      "message": "The joystick action requires a Winbot W1 Pro."
+    },
+    "joystick_unavailable": {
+      "message": "Check that the robot is attached to the glass and has no errors. Stop any active or paused clean before using the joystick."
     }
   },
   "services": {
@@ -187,6 +193,30 @@
           "name": "Duration",
           "description": "How long to keep driving, in seconds. 0 is a short nudge."
         }
+      }
+    },
+    "joystick": {
+      "name": "W1 Pro joystick",
+      "description": "Drive the W1 Pro along its current heading or turn it in place.",
+      "fields": {
+        "direction": {
+          "name": "Direction",
+          "description": "Forward and backward follow the robot's heading. Left and right rotate the robot."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Seconds to repeat the command. Use 0 for one press. The robot reports idle about 1.7 seconds after the last command."
+        }
+      }
+    }
+  },
+  "selector": {
+    "joystick_direction": {
+      "options": {
+        "forward": "Forward",
+        "backward": "Backward",
+        "left": "Rotate left",
+        "right": "Rotate right"
       }
     }
   }

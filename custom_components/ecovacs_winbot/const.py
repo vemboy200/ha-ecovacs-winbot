@@ -38,8 +38,7 @@ EVENT_OUT_OF_WATER = "out_of_water"
 EVENT_PAD_DIRTY = "pad_dirty"
 EVENT_BUMPED = "bumped"
 
-# Remote control (the drive action). The robot stops by itself about a second after the last
-# wheelMove (docs/protocol.md); a drive is capped rather than left running.
+# Both remote controls limit how long Home Assistant repeats the command.
 DEFAULT_SPEED = 2  # what the app sends
 MAX_DRIVE_SECONDS = 10
 
@@ -48,11 +47,13 @@ class WinbotService(StrEnum):
     """Actions this integration registers."""
 
     DRIVE = "drive"
+    JOYSTICK = "joystick"
 
 
 class WinbotServiceArgument(StrEnum):
     """Fields of this integration's actions."""
 
     ANGLE = "angle"
+    DIRECTION = "direction"
     SPEED = "speed"
     DURATION = "duration"

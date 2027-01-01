@@ -61,6 +61,11 @@ class WinbotStatus:
     extra: dict[str, Any] = field(default_factory=dict)
 
     @property
+    def joystick_ready(self) -> bool:
+        """A joystick move can start from idle or continue a manual move."""
+        return self.attached is True and self.state in ("idle", "move") and not any(self.error_codes)
+
+    @property
     def activity(self) -> Activity | None:
         """Return the simplified activity, or None if unknown."""
         if self.state is None:
