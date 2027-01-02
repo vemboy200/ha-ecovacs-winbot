@@ -29,6 +29,7 @@ WRITE_CHUNK = 180  # stays under any negotiated MTU we've seen
 # The app repeats wheelMove about every 100 ms while its joystick is held. The robot stops
 # by itself about 1.1 to 1.3 s after the last one (docs/protocol.md).
 DRIVE_INTERVAL = 0.1
+FIRST_BYTES = 4  # enough to recognize a format, too short for a whole serial number or MAC
 
 
 class WinbotError(Exception):
@@ -69,6 +70,9 @@ class WinbotClient:
         self._expected_disconnect = False
         self.status = WinbotStatus()
         self.last_seen = 0.0
+        # What arrived on this connection, readable or not, to describe a robot that doesn't answer.
+        self.received_bytes = 0
+        self.first_bytes = b""
         # The Mini 2's app numbers its clean commands (seq); the robot accepted any start value.
         self._clean_seq = 0
 
@@ -87,6 +91,8 @@ class WinbotClient:
             if self.is_connected:
                 return
             self._assembler = FrameAssembler()
+            self.received_bytes = 0
+            self.first_bytes = b""
             try:
                 client = await establish_connection(
                     BleakClientWithServiceCache,
@@ -128,6 +134,9 @@ class WinbotClient:
 
     def _handle_notify(self, _sender: Any, chunk: bytearray) -> None:
         self.last_seen = time.monotonic()
+        if not self.received_bytes:
+            self.first_bytes = bytes(chunk[:FIRST_BYTES])
+        self.received_bytes += len(chunk)
         for frame in self._assembler.feed(bytes(chunk)):
             if not frame.crc_ok:
                 # Every frame the robot sent in the captures had a valid CRC, so a bad

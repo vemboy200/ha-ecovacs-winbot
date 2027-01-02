@@ -16,7 +16,8 @@ from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_ADDRESS
 
 from .const import DOMAIN
-from .winbot import WinbotClient, WinbotError
+from .winbot import WinbotClient, WinbotError, WinbotTimeoutError
+from .winbot.products import model_id_from_name
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -62,6 +63,16 @@ async def _async_test_connection(flow: ConfigFlow, address: str) -> str | None:
     client = WinbotClient(ble_device)
     try:
         await client.get_info()
+    except WinbotTimeoutError:
+        # Debug logging can't be turned on from the integration page before setup works (issue #47).
+        _LOGGER.warning(
+            "Connected to the Winbot (model id %s), but it didn't answer the status request. "
+            "It sent %d bytes, starting with: %s. If this keeps happening, please report it",
+            model_id_from_name(ble_device.name) or "unknown",
+            client.received_bytes,
+            client.first_bytes.hex(" ") or "nothing",
+        )
+        return "cannot_connect"
     except WinbotError:
         return "cannot_connect"
     except Exception:
