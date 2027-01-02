@@ -23,6 +23,7 @@ OTHER_ADDRESS = "11:22:33:44:55:66"
 # The first two bytes are sent as the company id, little endian.
 OWN_ADDRESS = {0x2211: bytes.fromhex("33445566")}
 OWN_ADDRESS_REVERSED = {0x5566: bytes.fromhex("44332211")}
+W3_OMNI = {3115: bytes.fromhex("57494e424f5445")}
 
 pytestmark = pytest.mark.usefixtures("mock_setup_entry")
 
@@ -177,21 +178,33 @@ async def test_user_flow_robot_gone(hass: HomeAssistant, service_info: Bluetooth
     assert result["errors"] == {"base": "cannot_connect"}
 
 
-@pytest.mark.parametrize("manufacturer_data", [OWN_ADDRESS, OWN_ADDRESS_REVERSED])
-async def test_unnamed_robot_is_discovered(hass: HomeAssistant, manufacturer_data: dict[int, bytes]) -> None:
-    """Discover a robot heard without its name, by the address in its manufacturer data."""
+@pytest.mark.parametrize(
+    ("manufacturer_data", "service_uuids"),
+    [
+        pytest.param(OWN_ADDRESS, [SERVICE_UUID], id="own address"),
+        pytest.param(OWN_ADDRESS_REVERSED, [SERVICE_UUID], id="own address reversed"),
+        pytest.param(W3_OMNI, [], id="W3 Omni"),
+    ],
+)
+async def test_unnamed_robot_is_discovered(
+    hass: HomeAssistant, manufacturer_data: dict[int, bytes], service_uuids: list[str]
+) -> None:
+    """Discover a robot heard without its name, by its manufacturer data."""
     await _inject(
         hass,
         make_service_info(
             OTHER_ADDRESS,
             OTHER_ADDRESS,
             manufacturer_data=manufacturer_data,
-            service_uuids=[SERVICE_UUID],
+            service_uuids=service_uuids,
         ),
     )
 
     flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert [flow["step_id"] for flow in flows] == ["bluetooth_confirm"]
+
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert list(result["data_schema"].schema[CONF_ADDRESS].container) == [OTHER_ADDRESS]
 
 
 @pytest.mark.parametrize(
@@ -200,6 +213,7 @@ async def test_unnamed_robot_is_discovered(hass: HomeAssistant, manufacturer_dat
         pytest.param(OTHER_ADDRESS, {0x2211: b"\x01\x02\x03\x04"}, [SERVICE_UUID], id="other data"),
         pytest.param(OTHER_ADDRESS, {}, [SERVICE_UUID], id="no data"),
         pytest.param(OTHER_ADDRESS, OWN_ADDRESS, [], id="no service"),
+        pytest.param(OTHER_ADDRESS, {3115: b"GD32"}, [], id="other GigaDevice device"),
         pytest.param("WINBASE_b7oysg_0000", OWN_ADDRESS, [SERVICE_UUID], id="station"),
     ],
 )

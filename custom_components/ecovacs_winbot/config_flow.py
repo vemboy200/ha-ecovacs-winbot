@@ -21,6 +21,9 @@ from .winbot import WinbotClient, WinbotError
 _LOGGER = logging.getLogger(__name__)
 
 WINBOT_SERVICE_UUID = "0000fff0-0000-1000-8000-00805f9b34fb"
+# The W3 Omni advertises "WINBOTE" under GigaDevice's company id (issue #47).
+W3_COMPANY_ID = 3115
+W3_DATA_START = b"WINBOT"
 
 
 def _advertises_own_address(info: BluetoothServiceInfoBleak) -> bool:
@@ -43,6 +46,8 @@ def _is_winbot(info: BluetoothServiceInfoBleak) -> bool:
         return True
     if name.startswith("WINBASE_"):  # the Omni station, which advertises the same service
         return False
+    if info.manufacturer_data.get(W3_COMPANY_ID, b"").startswith(W3_DATA_START):
+        return True
     return WINBOT_SERVICE_UUID in info.service_uuids and _advertises_own_address(info)
 
 
