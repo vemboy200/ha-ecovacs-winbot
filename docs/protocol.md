@@ -11,6 +11,7 @@ Anything marked *unconfirmed* or *reading* is an interpretation of the data, not
 | Winbot W2 Pro Omni | `b7oysg` | SVER 2.6.0, BVER K13_V316.03.08, VVER 10.0.8 | The maintainer's robot: app captures, scripts and Home Assistant |
 | Winbot Mini 2 | `zbsb7p` | `getOTAStatus.ver` 3.6.0 (no SVER), BVER K13_V316.03.08, VVER 100.4.8.2 | A user's robot, through Home Assistant and their own tests ([#7](https://github.com/vemboy200/ha-ecovacs-winbot/issues/7)), and an iOS PacketLogger capture of its app on 2026-12-30 ([#37](https://github.com/vemboy200/ha-ecovacs-winbot/issues/37)) |
 | Winbot W1 Pro | `4xq430` | OTA version 1.3.1 | [Owner report](https://github.com/vemboy200/ha-ecovacs-winbot/issues/30), two ECOVACS HOME iOS captures and independent BLE tests on a second owner's W1 Pro |
+| Winbot W2s Omni | `v50csw` | 4.8.0 (field not stated) | A user's report from their own robot ([#38](https://github.com/vemboy200/ha-ecovacs-winbot/issues/38)). No capture or logs seen by us yet |
 
 Unless a section says otherwise, everything below was seen on the W2 Pro Omni. Where another model is known to differ, it's said in place and summed up in [Winbot Mini 2 differences](#winbot-mini-2-differences) and [Winbot W1 Pro differences](#winbot-w1-pro-differences).
 
@@ -25,7 +26,7 @@ The ECOVACS HOME app needs an active cloud account and an internet connection to
 | `WINBOT_<mid>_<nnnn>` | The robot | the robot's own MAC: the first 2 bytes as the company id (little endian), the last 4 as data | The app talks only to this one |
 | `WINBASE_<mid>_<nnnn>` | The Omni station (W2 Pro Omni) | company id 5505, data `0002a30d` | Advertises only sometimes; not used by the app in our capture |
 
-The robot's company id isn't a manufacturer's, so it differs per robot (30337 on our W2 Pro Omni). A W1 Pro owner reports the same with the MAC's bytes reversed ([#30](https://github.com/vemboy200/ha-ecovacs-winbot/issues/30)). To recognize a robot heard without its name, the integration checks for the service below and its own MAC, in either order. *Not known:* whether the station's data is its MAC too.
+The robot's company id isn't a manufacturer's, so it differs per robot (30337 on our W2 Pro Omni). A W1 Pro owner reports the same with the MAC's bytes reversed ([#30](https://github.com/vemboy200/ha-ecovacs-winbot/issues/30)). A W2s Omni owner reports company id 37249 on a robot whose MAC starts with `81:91`, which fits the W2 Pro Omni's order; the rest of the data wasn't reported ([#38](https://github.com/vemboy200/ha-ecovacs-winbot/issues/38)). To recognize a robot heard without its name, the integration checks for the service below and its own MAC, in either order. *Not known:* whether the station's data is its MAC too. The W2s Omni owner also hears a second device with the same company id that refuses connections, *probably* the station.
 
 Both advertise service `0000fff0-…`. The advertisements carry no state, and the robot stops advertising while something is connected to it.
 
