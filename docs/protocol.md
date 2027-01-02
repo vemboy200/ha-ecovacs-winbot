@@ -29,6 +29,8 @@ The robot's company id isn't a manufacturer's, so it differs per robot (30337 on
 
 Both advertise service `0000fff0-…`. The advertisements carry no state, and the robot stops advertising while something is connected to it.
 
+The W3 Omni (`99iw23`) is different: heard passively, it sends no name and no service, only company id 3115 with data `57494e424f5445`, ASCII `WINBOTE` ([#47](https://github.com/vemboy200/ha-ecovacs-winbot/issues/47)). 3115 is GigaDevice's company id. An active scan also gives the name, `WINBOT_99iw23_<nnnn>`. The integration recognizes it by that company id and data starting with `WINBOT`. *Not known:* what the last `E` means, and whether every W3 Omni sends the same. It accepts a connection, but on v0.4.0 nothing readable came back after `getInfo`.
+
 The W2 Pro Omni's BLE module reports manufacturer `WLT`, model `WLT8016M`, and a serial ending in `_115200`, which looks like a transparent BLE-to-UART bridge (*unconfirmed*). Its Device Information service reports hardware revision `V1.0.0` and software revision `K13_V316.02.01`; that's the module, not the robot.
 
 **No authentication:** no pairing, bonding or login. A fresh connection can send `getInfo` and gets an answer.

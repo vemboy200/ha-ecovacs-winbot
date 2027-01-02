@@ -15,7 +15,7 @@ The ECOVACS HOME app only talks to the Winbot over Bluetooth, and iOS suspends t
 
 **Wi-Fi and Bluetooth**
 
-- Winbot W3 Omni: untested (Ecovacs lists both Bluetooth and Wi-Fi control)
+- Winbot W3 Omni: doesn't work yet, reported by a user ([#47](https://github.com/vemboy200/ha-ecovacs-winbot/issues/47)). Home Assistant connects to it, but gets no readable answer when it asks for the status, so setup fails. Ecovacs lists both Bluetooth and Wi-Fi control
 - Newer models, as they come out: untested
 
 **Bluetooth only**

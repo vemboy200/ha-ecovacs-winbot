@@ -9,6 +9,11 @@
     {
       "service_uuid": "0000fff0-0000-1000-8000-00805f9b34fb",
       "connectable": true
+    },
+    {
+      "manufacturer_id": 3115,
+      "manufacturer_data_start": [87, 73, 78, 66, 79, 84],
+      "connectable": true
     }
   ],
   "categories": ["appliances_cleaning.cleaning"],
