@@ -458,7 +458,17 @@ Found by two users in [#30](https://github.com/vemboy200/ha-ecovacs-winbot/issue
 
 **Diagnostics.** Go to **Settings → Devices & services → Ecovacs Winbot**, open the menu (⋮) on the robot's entry and choose **Download diagnostics**. It has the connection state, the last status and every version the robot reports (firmware `SVER`, voice pack `VVER`, and `BVER`, probably the Bluetooth module's firmware), with the serial number, device id and Bluetooth address removed. Attach it when you open an issue.
 
-**Debug logs.** Add this to `configuration.yaml`, restart, and include the log when you open an issue. New error codes and unknown messages from the robot are logged as warnings even without debug logging.
+**Setup fails with "Couldn't connect to the Winbot".** If Home Assistant reached the robot but got no answer, **Settings → System → Logs** has a warning that says how much the robot sent and the first 4 bytes of it. Include that warning when you open an issue.
+
+**Debug logs.** Run this in **Developer tools → Actions**, repeat what went wrong, and include the log when you open an issue. It works before the robot is set up and lasts until Home Assistant restarts. New error codes and unknown messages from the robot are logged as warnings even without debug logging.
+
+```yaml
+action: logger.set_level
+data:
+  custom_components.ecovacs_winbot: debug
+```
+
+To keep it on after a restart, add this to `configuration.yaml` instead and restart:
 
 ```yaml
 logger:

@@ -86,6 +86,53 @@ async def test_user_flow_errors(
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
 
+@pytest.mark.parametrize(
+    ("chunks", "received"),
+    [
+        pytest.param([], "0 bytes, starting with: nothing", id="nothing"),
+        pytest.param(
+            [b"\xaa\x55\x01\x02\x03\x04", b"\x05"], "7 bytes, starting with: aa 55 01 02", id="unreadable"
+        ),
+    ],
+)
+async def test_user_flow_no_answer(
+    hass: HomeAssistant,
+    service_info: BluetoothServiceInfoBleak,
+    caplog: pytest.LogCaptureFixture,
+    chunks: list[bytes],
+    received: str,
+) -> None:
+    """Log what a robot that connects but doesn't answer sent, without debug logging."""
+    await _inject(hass, service_info)
+    bleak_client = MagicMock(is_connected=True)
+    bleak_client.disconnect = AsyncMock()
+    bleak_client.start_notify = AsyncMock()
+
+    async def write(*args: object, **kwargs: object) -> None:
+        notify = bleak_client.start_notify.await_args.args[1]
+        while chunks:
+            notify(None, bytearray(chunks.pop(0)))
+
+    bleak_client.write_gatt_char = write
+
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    with (
+        patch(
+            "custom_components.ecovacs_winbot.winbot.client.establish_connection", return_value=bleak_client
+        ),
+        patch("custom_components.ecovacs_winbot.winbot.client.REQUEST_TIMEOUT", 0.01),
+    ):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_ADDRESS: ADDRESS})
+    assert result["errors"] == {"base": "cannot_connect"}
+    warnings = [
+        record.getMessage()
+        for record in caplog.records
+        if record.levelname == "WARNING" and record.name.startswith("custom_components.ecovacs_winbot")
+    ]
+    assert len(warnings) == 1
+    assert received in warnings[0]
+
+
 async def test_user_flow_no_devices(hass: HomeAssistant) -> None:
     """Abort when nothing that looks like a Winbot is in range."""
     await _inject(hass, make_service_info("11:22:33:44:55:66", "Speaker"))
